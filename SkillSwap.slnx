@@ -1,3 +1,9 @@
 <Solution>
+  <Project Path="SkillSwap.Common/SkillSwap.Common.csproj" />
+  <Project Path="SkillSwap.Data.Models/SkillSwap.Data.Models.csproj" />
+  <Project Path="SkillSwap.Data/SkillSwap.Data.csproj" />
+  <Project Path="SkillSwap.Services/SkillSwap.Services.csproj" />
+  <Project Path="SkillSwap.Tests/SkillSwap.Tests.csproj" />
+  <Project Path="SkillSwap.Web.ViewModels/SkillSwap.Web.ViewModels.csproj" />
   <Project Path="SkillSwap.Web/SkillSwap.Web.csproj" />
 </Solution>

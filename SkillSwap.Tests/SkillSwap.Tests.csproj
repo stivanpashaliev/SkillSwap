@@ -17,6 +17,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\SkillSwap.Data.Models\SkillSwap.Data.Models.csproj" />
+    <ProjectReference Include="..\SkillSwap.Data\SkillSwap.Data.csproj" />
+    <ProjectReference Include="..\SkillSwap.Services\SkillSwap.Services.csproj" />
+    <ProjectReference Include="..\SkillSwap.Web.ViewModels\SkillSwap.Web.ViewModels.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="NUnit.Framework" />
   </ItemGroup>
 

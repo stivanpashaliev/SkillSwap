@@ -6,4 +6,11 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\SkillSwap.Common\SkillSwap.Common.csproj" />
+    <ProjectReference Include="..\SkillSwap.Data.Models\SkillSwap.Data.Models.csproj" />
+    <ProjectReference Include="..\SkillSwap.Data\SkillSwap.Data.csproj" />
+    <ProjectReference Include="..\SkillSwap.Web.ViewModels\SkillSwap.Web.ViewModels.csproj" />
+  </ItemGroup>
+
 </Project>
