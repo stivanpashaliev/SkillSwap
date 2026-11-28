@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SkillSwap.Data;
+using SkillSwap.Data.Models;
 
 namespace SkillSwap.Web
 {
@@ -24,7 +25,7 @@ namespace SkillSwap.Web
 
             // Configure ASP.NET Core Identity.
             builder.Services
-                .AddDefaultIdentity<IdentityUser>(options =>
+                .AddDefaultIdentity<ApplicationUser>(options =>
                 {
                     options.SignIn.RequireConfirmedAccount = false;
                 })
