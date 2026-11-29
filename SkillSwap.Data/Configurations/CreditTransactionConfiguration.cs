@@ -1,0 +1,31 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SkillSwap.Data.Models;
+
+namespace SkillSwap.Data.Configurations
+{
+    public class CreditTransactionConfiguration
+        : IEntityTypeConfiguration<CreditTransaction>
+    {
+        public void Configure(
+            EntityTypeBuilder<CreditTransaction> builder)
+        {
+            builder.HasKey(t => t.Id);
+
+            builder.Property(t => t.UserId)
+                .IsRequired();
+
+            builder.Property(t => t.Amount)
+                .IsRequired();
+
+            builder.Property(t => t.Type)
+                .IsRequired();
+
+            builder.Property(t => t.BookingId)
+                .IsRequired(false);
+
+            builder.Property(t => t.CreatedAt)
+                .IsRequired();
+        }
+    }
+}

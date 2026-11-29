@@ -1,0 +1,29 @@
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SkillSwap.Data.Models;
+using static SkillSwap.Common.EntityValidationConstants.Review;
+
+namespace SkillSwap.Data.Configurations
+{
+    public class ReviewConfiguration
+        : IEntityTypeConfiguration<Review>
+    {
+        public void Configure(EntityTypeBuilder<Review> builder)
+        {
+            builder.HasKey(r => r.Id);
+
+            builder.Property(r => r.BookingId)
+                .IsRequired();
+
+            builder.Property(r => r.Rating)
+                .IsRequired();
+
+            builder.Property(r => r.Comment)
+                .IsRequired(false)
+                .HasMaxLength(CommentMaxLength);
+
+            builder.Property(r => r.CreatedAt)
+                .IsRequired();
+        }
+    }
+}
