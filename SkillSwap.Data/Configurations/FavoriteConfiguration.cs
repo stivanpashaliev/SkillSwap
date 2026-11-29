@@ -17,6 +17,16 @@ namespace SkillSwap.Data.Configurations
 
             builder.Property(f => f.CreatedAt)
                 .IsRequired();
+
+            builder.HasOne(f => f.User)
+                .WithMany(u => u.Favorites)
+                .HasForeignKey(f => f.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasOne(f => f.Skill)
+                .WithMany(s => s.Favorites)
+                .HasForeignKey(f => f.SkillId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

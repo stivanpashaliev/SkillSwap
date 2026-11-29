@@ -52,6 +52,16 @@ namespace SkillSwap.Data.Configurations
                 .HasForeignKey(s => s.OwnerId)
                 .OnDelete(DeleteBehavior.Restrict);
 
+            builder.HasIndex(s => s.Title);
+
+            builder.HasIndex(s => new
+            {
+                s.CategoryId,
+                s.IsActive
+            });
+
+            builder.HasIndex(s => s.CreatedAt);
+
             builder.ToTable(t =>
             {
                 t.HasCheckConstraint(
