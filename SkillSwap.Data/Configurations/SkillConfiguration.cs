@@ -41,6 +41,16 @@ namespace SkillSwap.Data.Configurations
 
             builder.Property(s => s.OwnerId)
                 .IsRequired();
+
+            builder.HasOne(s => s.Category)
+                .WithMany(c => c.Skills)
+                .HasForeignKey(s => s.CategoryId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(s => s.Owner)
+                .WithMany(u => u.Skills)
+                .HasForeignKey(s => s.OwnerId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }

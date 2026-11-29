@@ -24,6 +24,12 @@ namespace SkillSwap.Data.Configurations
 
             builder.Property(r => r.CreatedAt)
                 .IsRequired();
+
+
+            builder.HasOne(r => r.Booking)
+                .WithOne(b => b.Review)
+                .HasForeignKey<Review>(r => r.BookingId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

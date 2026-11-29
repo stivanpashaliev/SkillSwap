@@ -30,6 +30,16 @@ namespace SkillSwap.Data.Configurations
 
             builder.Property(b => b.CreditCost)
                 .IsRequired();
+
+            builder.HasOne(b => b.Skill)
+                .WithMany(s => s.Bookings)
+                .HasForeignKey(b => b.SkillId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasOne(b => b.Learner)
+                .WithMany(u => u.Bookings)
+                .HasForeignKey(b => b.LearnerId)
+                .OnDelete(DeleteBehavior.Restrict);
         }
     }
 }
