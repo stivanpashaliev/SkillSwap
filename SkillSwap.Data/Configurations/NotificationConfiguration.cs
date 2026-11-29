@@ -25,6 +25,17 @@ namespace SkillSwap.Data.Configurations
 
             builder.Property(n => n.CreatedAt)
                 .IsRequired();
+
+            builder.HasOne(n => n.User)
+                .WithMany(u => u.Notifications)
+                .HasForeignKey(n => n.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.HasIndex(n => new
+            {
+                n.UserId,
+                n.IsRead
+            });
         }
     }
 }

@@ -19,6 +19,9 @@ namespace SkillSwap.Data.Configurations
             builder.Property(c => c.Description)
                 .IsRequired(false)
                 .HasMaxLength(DescriptionMaxLength);
+
+            builder.HasIndex(c => c.Name)
+                .IsUnique();
         }
     }
 }

@@ -24,6 +24,13 @@ namespace SkillSwap.Data.Configurations
 
             builder.Property(u => u.CreatedAt)
                 .IsRequired();
+
+            builder.ToTable(t =>
+            {
+                t.HasCheckConstraint(
+                    "CK_ApplicationUser_CreditBalance",
+                    "[CreditBalance] >= 0");
+            });
         }
     }
 }

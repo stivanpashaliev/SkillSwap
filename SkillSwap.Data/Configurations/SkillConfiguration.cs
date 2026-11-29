@@ -51,6 +51,29 @@ namespace SkillSwap.Data.Configurations
                 .WithMany(u => u.Skills)
                 .HasForeignKey(s => s.OwnerId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.ToTable(t =>
+            {
+                t.HasCheckConstraint(
+                    "CK_Skill_CreditCost",
+                    $"[CreditCost] BETWEEN {MinCreditCost} AND {MaxCreditCost}");
+
+                t.HasCheckConstraint(
+                    "CK_Skill_DurationMinutes",
+                    "[DurationMinutes] > 0");
+
+                t.HasCheckConstraint(
+                    "CK_Skill_TitleLength",
+                    $"LEN([Title]) >= {TitleMinLength}");
+
+                t.HasCheckConstraint(
+                    "CK_Skill_DescriptionLength",
+                    $"LEN([Description]) >= {DescriptionMinLength}");
+
+                t.HasCheckConstraint(
+                    "CK_Skill_Level",
+                    "[Level] BETWEEN 0 AND 3");
+            });
         }
     }
 }

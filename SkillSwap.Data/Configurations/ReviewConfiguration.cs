@@ -25,11 +25,21 @@ namespace SkillSwap.Data.Configurations
             builder.Property(r => r.CreatedAt)
                 .IsRequired();
 
+            builder.HasIndex(r => r.BookingId)
+                .IsUnique();
+
 
             builder.HasOne(r => r.Booking)
                 .WithOne(b => b.Review)
                 .HasForeignKey<Review>(r => r.BookingId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.ToTable(t =>
+            {
+                t.HasCheckConstraint(
+                    "CK_Review_Rating",
+                    $"[Rating] BETWEEN {MinRating} AND {MaxRating}");
+            });
         }
     }
 }

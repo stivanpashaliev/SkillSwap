@@ -37,6 +37,23 @@ namespace SkillSwap.Data.Configurations
                 .HasForeignKey(t => t.BookingId)
                 .IsRequired(false)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.HasIndex(t => new
+            {
+                t.UserId,
+                t.CreatedAt
+            });
+
+            builder.ToTable(t =>
+            {
+                t.HasCheckConstraint(
+                    "CK_CreditTransaction_Amount",
+                    "[Amount] <> 0");
+
+                t.HasCheckConstraint(
+                    "CK_CreditTransaction_Type",
+                    "[Type] BETWEEN 0 AND 3");
+            });
         }
     }
 }
