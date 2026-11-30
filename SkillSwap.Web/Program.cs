@@ -76,14 +76,39 @@ namespace SkillSwap.Web
 
             var app = builder.Build();
 
-            // Seed initial application data.
+            // Seed initial application data and Identity roles.
             using (var scope = app.Services.CreateScope())
             {
-                var dbContext = scope.ServiceProvider
+                var services = scope.ServiceProvider;
+
+                var dbContext = services
                     .GetRequiredService<ApplicationDbContext>();
 
                 await new ApplicationDbContextSeeder()
                     .SeedAsync(dbContext);
+
+                var roleManager = services
+                    .GetRequiredService<RoleManager<IdentityRole>>();
+
+                var userManager = services
+                    .GetRequiredService<UserManager<ApplicationUser>>();
+
+                // Load administrator credentials.
+                string? adminEmail = null;
+                string? adminPassword = null;
+
+                if (app.Environment.IsDevelopment())
+                {
+                    adminEmail = app.Configuration["Admin:Email"];
+                    adminPassword = app.Configuration["Admin:Password"];
+                }
+
+                // Seed roles and administrator account.
+                await new IdentitySeeder().SeedAsync(
+                    roleManager,
+                    userManager,
+                    adminEmail,
+                    adminPassword);
             }
 
             // Configure the HTTP request pipeline.
