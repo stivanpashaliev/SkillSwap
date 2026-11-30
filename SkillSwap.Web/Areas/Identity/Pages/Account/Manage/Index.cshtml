@@ -1,0 +1,103 @@
+﻿@page
+@model SkillSwap.Web.Areas.Identity.Pages.Account.Manage.IndexModel
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = "/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+
+    <h2 class="mb-4">My Profile</h2>
+
+    @if (!string.IsNullOrEmpty(Model.StatusMessage))
+    {
+        <div class="alert alert-success">
+            @Model.StatusMessage
+        </div>
+    }
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm">
+                <div class="card-body text-center">
+
+                    <h4>@Model.Input.FullName</h4>
+
+                    <p class="text-muted">@Model.Email</p>
+
+                    <hr />
+
+                    <h2 class="text-primary">
+                        @Model.CreditBalance
+                    </h2>
+
+                    <p>Available Credits</p>
+
+                    <hr />
+
+                    <small class="text-muted">
+                        Member since
+                        @Model.MemberSince.ToString("MMMM yyyy")
+                    </small>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <h4 class="mb-4">Edit Profile</h4>
+
+                    <form method="post">
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.FullName"
+                                   class="form-label"></label>
+                            <input asp-for="Input.FullName"
+                                   class="form-control" />
+                            <span asp-validation-for="Input.FullName"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input value="@Model.Email"
+                                   class="form-control"
+                                   readonly />
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Input.Bio"
+                                   class="form-label"></label>
+                            <textarea asp-for="Input.Bio"
+                                      class="form-control"
+                                      rows="5"></textarea>
+                            <span asp-validation-for="Input.Bio"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary">
+                            Save Changes
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
