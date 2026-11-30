@@ -1,6 +1,7 @@
 
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+
 using SkillSwap.Data;
 using SkillSwap.Data.Models;
 using SkillSwap.Data.Seeding;
@@ -28,9 +29,46 @@ namespace SkillSwap.Web
             builder.Services
                 .AddDefaultIdentity<ApplicationUser>(options =>
                 {
+                    // Password settings.
+                    options.Password.RequiredLength = 8;
+                    options.Password.RequireDigit = true;
+                    options.Password.RequireLowercase = true;
+                    options.Password.RequireUppercase = true;
+                    options.Password.RequireNonAlphanumeric = true;
+                    options.Password.RequiredUniqueChars = 4;
+
+                    // Lockout settings.
+                    options.Lockout.DefaultLockoutTimeSpan =
+                        TimeSpan.FromMinutes(15);
+
+                    options.Lockout.MaxFailedAccessAttempts = 5;
+                    options.Lockout.AllowedForNewUsers = true;
+
+                    // User settings.
+                    options.User.RequireUniqueEmail = true;
+
+                    // Sign-in settings.
                     options.SignIn.RequireConfirmedAccount = false;
+                    options.SignIn.RequireConfirmedEmail = false;
                 })
+                .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
+
+            // Configure authentication cookies.
+            builder.Services.ConfigureApplicationCookie(options =>
+            {
+                options.Cookie.Name = "SkillSwap.Auth";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+
+                options.ExpireTimeSpan = TimeSpan.FromDays(7);
+                options.SlidingExpiration = true;
+
+                options.LoginPath = "/Identity/Account/Login";
+                options.LogoutPath = "/Identity/Account/Logout";
+                options.AccessDeniedPath = "/Identity/Account/AccessDenied";
+            });
 
             // Register MVC services.
             builder.Services.AddControllersWithViews();
@@ -38,6 +76,7 @@ namespace SkillSwap.Web
 
             var app = builder.Build();
 
+            // Seed initial application data.
             using (var scope = app.Services.CreateScope())
             {
                 var dbContext = scope.ServiceProvider
