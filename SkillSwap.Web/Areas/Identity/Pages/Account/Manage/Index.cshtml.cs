@@ -9,10 +9,11 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using SkillSwap.Data.Models;
 
 using static SkillSwap.Common.EntityValidationConstants.ApplicationUser;
+using static SkillSwap.Common.ApplicationConstants;
 
 namespace SkillSwap.Web.Areas.Identity.Pages.Account.Manage
 {
-    [Authorize]
+    [Authorize(Policy = UserPolicyName)]
     public class IndexModel : PageModel
     {
         private readonly UserManager<ApplicationUser> userManager;

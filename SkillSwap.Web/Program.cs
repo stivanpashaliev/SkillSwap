@@ -1,10 +1,13 @@
 
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 using SkillSwap.Data;
 using SkillSwap.Data.Models;
 using SkillSwap.Data.Seeding;
+
+using static SkillSwap.Common.ApplicationConstants;
 
 namespace SkillSwap.Web
 {
@@ -70,8 +73,32 @@ namespace SkillSwap.Web
                 options.AccessDeniedPath = "/Identity/Account/AccessDenied";
             });
 
-            // Register MVC services.
-            builder.Services.AddControllersWithViews();
+            // Configure authorization policies.
+            builder.Services.AddAuthorization(options =>
+            {
+                options.AddPolicy(UserPolicyName, policy =>
+                {
+                    policy.RequireAuthenticatedUser();
+
+                    policy.RequireRole(
+                        UserRoleName,
+                        AdministratorRoleName);
+                });
+
+                options.AddPolicy(AdministratorPolicyName, policy =>
+                {
+                    policy.RequireAuthenticatedUser();
+                    policy.RequireRole(AdministratorRoleName);
+                });
+            });
+
+            // Register MVC services and enable CSRF protection.
+            builder.Services.AddControllersWithViews(options =>
+            {
+                options.Filters.Add(
+                    new AutoValidateAntiforgeryTokenAttribute());
+            });
+
             builder.Services.AddRazorPages();
 
             var app = builder.Build();
