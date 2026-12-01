@@ -1,4 +1,3 @@
-
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -6,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using SkillSwap.Data;
 using SkillSwap.Data.Models;
 using SkillSwap.Data.Seeding;
+using SkillSwap.Services.Interfaces;
+using SkillSwap.Services.Implementations;
 
 using static SkillSwap.Common.ApplicationConstants;
 
@@ -100,6 +101,9 @@ namespace SkillSwap.Web
             });
 
             builder.Services.AddRazorPages();
+
+            // Register application services.
+            builder.Services.AddScoped<ISkillService, SkillService>();
 
             var app = builder.Build();
 
