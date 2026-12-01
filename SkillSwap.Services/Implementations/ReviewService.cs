@@ -14,10 +14,14 @@ namespace SkillSwap.Services.Implementations
     public class ReviewService : IReviewService
     {
         private readonly ApplicationDbContext dbContext;
+        private readonly INotificationService notificationService;
 
-        public ReviewService(ApplicationDbContext dbContext)
+        public ReviewService(
+            ApplicationDbContext dbContext,
+            INotificationService notificationService)
         {
             this.dbContext = dbContext;
+            this.notificationService = notificationService;
         }
 
         private static readonly Expression<Func<Review, ReviewViewModel>>
@@ -72,6 +76,21 @@ namespace SkillSwap.Services.Implementations
                 dbContext.Reviews.Add(review);
 
                 await dbContext.SaveChangesAsync();
+
+                var bookingDetails = await dbContext.Bookings
+                    .AsNoTracking()
+                    .Where(b => b.Id == model.BookingId)
+                    .Select(b => new
+                    {
+                        OwnerId = b.Skill.OwnerId,
+                        SkillTitle = b.Skill.Title
+                    })
+                    .SingleAsync();
+
+                await notificationService.CreateAsync(
+                    bookingDetails.OwnerId,
+                    $"You have received a {review.Rating}-star review for '{bookingDetails.SkillTitle}'.");
+
 
                 await transaction.CommitAsync();
 

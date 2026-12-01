@@ -107,6 +107,8 @@ namespace SkillSwap.Web
             builder.Services.AddScoped<IBookingService, BookingService>();
             builder.Services.AddScoped<ICreditService, CreditService>();
             builder.Services.AddScoped<IReviewService, ReviewService>();
+            builder.Services.AddScoped<IFavoriteService, FavoriteService>();
+            builder.Services.AddScoped<INotificationService, NotificationService>();
 
             var app = builder.Build();
 

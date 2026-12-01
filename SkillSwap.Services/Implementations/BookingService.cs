@@ -15,13 +15,16 @@ namespace SkillSwap.Services.Implementations
     {
         private readonly ApplicationDbContext dbContext;
         private readonly ICreditService creditService;
+        private readonly INotificationService notificationService;
 
         public BookingService(
-            ApplicationDbContext dbContext,
-            ICreditService creditService)
+                ApplicationDbContext dbContext,
+                ICreditService creditService,
+                INotificationService notificationService)
         {
             this.dbContext = dbContext;
             this.creditService = creditService;
+            this.notificationService = notificationService;
         }
 
         private static readonly Expression<Func<Booking, BookingViewModel>>
@@ -118,6 +121,10 @@ namespace SkillSwap.Services.Implementations
 
                 await creditService.ReserveAsync(booking);
 
+                await notificationService.CreateAsync(
+                      skill.OwnerId,
+                      $"You have received a new booking request for '{skill.Title}'.");
+
                 return booking.Id;
             });
         }
@@ -211,6 +218,10 @@ namespace SkillSwap.Services.Implementations
 
                 await dbContext.SaveChangesAsync();
 
+                await notificationService.CreateAsync(
+                    booking.LearnerId,
+                    $"Your booking for '{booking.Skill.Title}' has been confirmed.");
+
                 return true;
             });
         }
@@ -237,6 +248,10 @@ namespace SkillSwap.Services.Implementations
 
                 await dbContext.SaveChangesAsync();
 
+                await notificationService.CreateAsync(
+                    booking.LearnerId,
+                    "Your booking request has been rejected. Your credits have been refunded.");
+
                 return true;
             });
         }
@@ -247,6 +262,7 @@ namespace SkillSwap.Services.Implementations
             return ExecuteInTransactionAsync(async () =>
             {
                 Booking? booking = await dbContext.Bookings
+                    .Include(b => b.Skill)
                     .FirstOrDefaultAsync(b =>
                         b.Id == id &&
                         (b.LearnerId == userId ||
@@ -263,6 +279,15 @@ namespace SkillSwap.Services.Implementations
                 await creditService.RefundAsync(booking);
 
                 booking.Status = BookingStatus.Cancelled;
+
+                string recipientId = booking.LearnerId == userId
+                    ? booking.Skill.OwnerId
+                    : booking.LearnerId;
+
+                await notificationService.CreateAsync(
+                    recipientId,
+                    $"The booking for '{booking.Skill.Title}' has been cancelled.");
+
 
                 await dbContext.SaveChangesAsync();
 
@@ -299,6 +324,14 @@ namespace SkillSwap.Services.Implementations
                 booking.Status = BookingStatus.Completed;
 
                 await dbContext.SaveChangesAsync();
+
+                await notificationService.CreateAsync(
+                    booking.LearnerId,
+                    "Your training session has been completed. You can now leave a review.");
+
+                await notificationService.CreateAsync(
+                    userId,
+                    $"You have earned {booking.CreditCost} credits for completing a training session.");
 
                 return true;
             });
