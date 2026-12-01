@@ -258,6 +258,9 @@ namespace SkillSwap.Data.Migrations
                     b.Property<int>("CreditCost")
                         .HasColumnType("int");
 
+                    b.Property<int>("DurationMinutes")
+                        .HasColumnType("int");
+
                     b.Property<string>("LearnerId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
@@ -282,6 +285,8 @@ namespace SkillSwap.Data.Migrations
                     b.ToTable("Bookings", t =>
                         {
                             t.HasCheckConstraint("CK_Booking_CreditCost", "[CreditCost] BETWEEN 1 AND 100");
+
+                            t.HasCheckConstraint("CK_Booking_DurationMinutes", "[DurationMinutes] > 0");
 
                             t.HasCheckConstraint("CK_Booking_Status", "[Status] BETWEEN 0 AND 4");
                         });
@@ -340,7 +345,9 @@ namespace SkillSwap.Data.Migrations
 
                     b.HasIndex("BookingId");
 
-                    b.HasIndex("UserId", "CreatedAt");
+                    b.HasIndex("UserId", "CreatedAt")
+                        .IsUnique()
+                        .HasFilter("[BookingId] IS NOT NULL");
 
                     b.ToTable("CreditTransactions", t =>
                         {
@@ -476,9 +483,13 @@ namespace SkillSwap.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoryId");
+                    b.HasIndex("CreatedAt");
 
                     b.HasIndex("OwnerId");
+
+                    b.HasIndex("Title");
+
+                    b.HasIndex("CategoryId", "IsActive");
 
                     b.ToTable("Skills", t =>
                         {

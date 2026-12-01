@@ -32,6 +32,9 @@ namespace SkillSwap.Data.Configurations
             builder.Property(b => b.CreditCost)
                 .IsRequired();
 
+            builder.Property(b => b.DurationMinutes)
+                .IsRequired();
+
             builder.HasOne(b => b.Skill)
                 .WithMany(s => s.Bookings)
                 .HasForeignKey(b => b.SkillId)
@@ -63,6 +66,10 @@ namespace SkillSwap.Data.Configurations
                 t.HasCheckConstraint(
                     "CK_Booking_Status",
                     "[Status] BETWEEN 0 AND 4");
+
+                t.HasCheckConstraint(
+                    "CK_Booking_DurationMinutes",
+                    "[DurationMinutes] > 0");
             });
         }
     }

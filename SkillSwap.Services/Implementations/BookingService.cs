@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using System.Data;
 using System.Linq.Expressions;
 
 using SkillSwap.Data;
@@ -13,10 +14,14 @@ namespace SkillSwap.Services.Implementations
     public class BookingService : IBookingService
     {
         private readonly ApplicationDbContext dbContext;
+        private readonly ICreditService creditService;
 
-        public BookingService(ApplicationDbContext dbContext)
+        public BookingService(
+            ApplicationDbContext dbContext,
+            ICreditService creditService)
         {
             this.dbContext = dbContext;
+            this.creditService = creditService;
         }
 
         private static readonly Expression<Func<Booking, BookingViewModel>>
@@ -33,88 +38,88 @@ namespace SkillSwap.Services.Implementations
                 CreatedAt = b.CreatedAt,
                 Status = b.Status.ToString(),
                 CreditCost = b.CreditCost,
-                DurationMinutes = b.Skill.DurationMinutes
+                DurationMinutes = b.DurationMinutes
             };
 
-        public async Task<int> CreateAsync(
+        public Task<int> CreateAsync(
             BookingFormModel model, string userId)
         {
-            Validator.ValidateObject(
-                model,
-                new ValidationContext(model),
-                validateAllProperties: true);
-
-            DateTime scheduledAt = model.ScheduledAt.Kind
-                == DateTimeKind.Local
-                ? model.ScheduledAt.ToUniversalTime()
-                : DateTime.SpecifyKind(
-                    model.ScheduledAt, DateTimeKind.Utc);
-
-            if (scheduledAt <= DateTime.UtcNow)
+            return ExecuteInTransactionAsync(async () =>
             {
-                throw new ValidationException(
-                    "The scheduled date must be in the future.");
-            }
+                Validator.ValidateObject(
+                    model,
+                    new ValidationContext(model),
+                    validateAllProperties: true);
 
-            Skill? skill = await dbContext.Skills
-                .AsNoTracking()
-                .FirstOrDefaultAsync(s =>
-                    s.Id == model.SkillId && s.IsActive);
+                DateTime scheduledAt =
+                    model.ScheduledAt.Kind == DateTimeKind.Local
+                        ? model.ScheduledAt.ToUniversalTime()
+                        : DateTime.SpecifyKind(
+                            model.ScheduledAt, DateTimeKind.Utc);
 
-            if (skill == null)
-            {
-                throw new ValidationException(
-                    "The selected skill does not exist.");
-            }
+                if (scheduledAt <= DateTime.UtcNow)
+                {
+                    throw new ValidationException(
+                        "The scheduled date must be in the future.");
+                }
 
-            if (skill.OwnerId == userId)
-            {
-                throw new ValidationException(
-                    "You cannot book your own skill.");
-            }
+                Skill? skill = await dbContext.Skills
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(s =>
+                        s.Id == model.SkillId && s.IsActive);
 
-            ApplicationUser? learner = await dbContext.Users
-                .AsNoTracking()
-                .FirstOrDefaultAsync(u => u.Id == userId);
+                if (skill == null)
+                {
+                    throw new ValidationException(
+                        "The selected skill does not exist.");
+                }
 
-            if (learner == null)
-            {
-                throw new InvalidOperationException(
-                    "The specified user does not exist.");
-            }
+                if (skill.OwnerId == userId)
+                {
+                    throw new ValidationException(
+                        "You cannot book your own skill.");
+                }
 
-            if (learner.CreditBalance < skill.CreditCost)
-            {
-                throw new ValidationException(
-                    "You do not have enough credits.");
-            }
+                int balance = await creditService
+                    .GetBalanceAsync(userId);
 
-            bool hasConflict = await HasConflictAsync(
-                userId,
-                skill.OwnerId,
-                scheduledAt,
-                skill.DurationMinutes);
+                if (balance < skill.CreditCost)
+                {
+                    throw new ValidationException(
+                        "You do not have enough credits.");
+                }
 
-            if (hasConflict)
-            {
-                throw new ValidationException(
-                    "The selected time overlaps with another booking.");
-            }
+                bool hasConflict = await HasConflictAsync(
+                    userId,
+                    skill.OwnerId,
+                    scheduledAt,
+                    skill.DurationMinutes);
 
-            Booking booking = new Booking
-            {
-                SkillId = skill.Id,
-                LearnerId = userId,
-                ScheduledAt = scheduledAt,
-                CreatedAt = DateTime.UtcNow,
-                Status = BookingStatus.Pending,
-                CreditCost = skill.CreditCost
-            };
+                if (hasConflict)
+                {
+                    throw new ValidationException(
+                        "The selected time overlaps with another booking.");
+                }
 
-            await dbContext.Bookings.AddAsync(booking);
-            await dbContext.SaveChangesAsync();
+                Booking booking = new Booking
+                {
+                    SkillId = skill.Id,
+                    LearnerId = userId,
+                    ScheduledAt = scheduledAt,
+                    CreatedAt = DateTime.UtcNow,
+                    Status = BookingStatus.Pending,
+                    CreditCost = skill.CreditCost,
+                    DurationMinutes = skill.DurationMinutes
+                };
 
-            return booking.Id;
+                dbContext.Bookings.Add(booking);
+
+                await dbContext.SaveChangesAsync();
+
+                await creditService.ReserveAsync(booking);
+
+                return booking.Id;
+            });
         }
 
         public async Task<IEnumerable<BookingViewModel>>
@@ -154,126 +159,149 @@ namespace SkillSwap.Services.Implementations
                 .FirstOrDefaultAsync();
         }
 
-        public async Task<bool> ConfirmAsync(
+        public Task<bool> ConfirmAsync(
             int id, string userId)
         {
-            Booking? booking = await dbContext.Bookings
-                .Include(b => b.Skill)
-                .Include(b => b.Learner)
-                .FirstOrDefaultAsync(b =>
-                    b.Id == id &&
-                    b.Skill.OwnerId == userId &&
-                    b.Status == BookingStatus.Pending);
-
-            if (booking == null)
+            return ExecuteInTransactionAsync(async () =>
             {
-                return false;
-            }
+                Booking? booking = await dbContext.Bookings
+                    .Include(b => b.Skill)
+                    .FirstOrDefaultAsync(b =>
+                        b.Id == id &&
+                        b.Skill.OwnerId == userId &&
+                        b.Status == BookingStatus.Pending);
 
-            if (!booking.Skill.IsActive ||
-                booking.ScheduledAt <= DateTime.UtcNow)
-            {
-                return false;
-            }
+                if (booking == null)
+                {
+                    return false;
+                }
 
-            if (booking.Learner.CreditBalance <
-                booking.CreditCost)
-            {
-                return false;
-            }
+                if (!booking.Skill.IsActive ||
+                    booking.ScheduledAt <= DateTime.UtcNow)
+                {
+                    return false;
+                }
 
-            bool hasConflict = await HasConflictAsync(
-                booking.LearnerId,
-                booking.Skill.OwnerId,
-                booking.ScheduledAt,
-                booking.Skill.DurationMinutes,
-                booking.Id);
+                bool hasReservation =
+                    await dbContext.CreditTransactions
+                        .AnyAsync(t =>
+                            t.BookingId == booking.Id &&
+                            t.UserId == booking.LearnerId &&
+                            t.Type == TransactionType.Spent &&
+                            t.Amount == -booking.CreditCost);
 
-            if (hasConflict)
-            {
-                return false;
-            }
+                if (!hasReservation)
+                {
+                    return false;
+                }
 
-            booking.Status = BookingStatus.Confirmed;
+                bool hasConflict = await HasConflictAsync(
+                    booking.LearnerId,
+                    booking.Skill.OwnerId,
+                    booking.ScheduledAt,
+                    booking.DurationMinutes,
+                    booking.Id);
 
-            await dbContext.SaveChangesAsync();
+                if (hasConflict)
+                {
+                    return false;
+                }
 
-            return true;
+                booking.Status = BookingStatus.Confirmed;
+
+                await dbContext.SaveChangesAsync();
+
+                return true;
+            });
         }
 
-        public async Task<bool> RejectAsync(
+        public Task<bool> RejectAsync(
             int id, string userId)
         {
-            Booking? booking = await dbContext.Bookings
-                .FirstOrDefaultAsync(b =>
-                    b.Id == id &&
-                    b.Skill.OwnerId == userId &&
-                    b.Status == BookingStatus.Pending);
-
-            if (booking == null)
+            return ExecuteInTransactionAsync(async () =>
             {
-                return false;
-            }
+                Booking? booking = await dbContext.Bookings
+                    .FirstOrDefaultAsync(b =>
+                        b.Id == id &&
+                        b.Skill.OwnerId == userId &&
+                        b.Status == BookingStatus.Pending);
 
-            booking.Status = BookingStatus.Rejected;
+                if (booking == null)
+                {
+                    return false;
+                }
 
-            await dbContext.SaveChangesAsync();
+                await creditService.RefundAsync(booking);
 
-            return true;
+                booking.Status = BookingStatus.Rejected;
+
+                await dbContext.SaveChangesAsync();
+
+                return true;
+            });
         }
 
-        public async Task<bool> CancelAsync(
+        public Task<bool> CancelAsync(
             int id, string userId)
         {
-            Booking? booking = await dbContext.Bookings
-                .FirstOrDefaultAsync(b =>
-                    b.Id == id &&
-                    (b.LearnerId == userId ||
-                     b.Skill.OwnerId == userId) &&
-                    (b.Status == BookingStatus.Pending ||
-                     b.Status == BookingStatus.Confirmed));
-
-            if (booking == null ||
-                booking.ScheduledAt <= DateTime.UtcNow)
+            return ExecuteInTransactionAsync(async () =>
             {
-                return false;
-            }
+                Booking? booking = await dbContext.Bookings
+                    .FirstOrDefaultAsync(b =>
+                        b.Id == id &&
+                        (b.LearnerId == userId ||
+                         b.Skill.OwnerId == userId) &&
+                        (b.Status == BookingStatus.Pending ||
+                         b.Status == BookingStatus.Confirmed));
 
-            booking.Status = BookingStatus.Cancelled;
+                if (booking == null ||
+                    booking.ScheduledAt <= DateTime.UtcNow)
+                {
+                    return false;
+                }
 
-            await dbContext.SaveChangesAsync();
+                await creditService.RefundAsync(booking);
 
-            return true;
+                booking.Status = BookingStatus.Cancelled;
+
+                await dbContext.SaveChangesAsync();
+
+                return true;
+            });
         }
 
-        public async Task<bool> CompleteAsync(
+        public Task<bool> CompleteAsync(
             int id, string userId)
         {
-            Booking? booking = await dbContext.Bookings
-                .Include(b => b.Skill)
-                .FirstOrDefaultAsync(b =>
-                    b.Id == id &&
-                    b.Skill.OwnerId == userId &&
-                    b.Status == BookingStatus.Confirmed);
-
-            if (booking == null)
+            return ExecuteInTransactionAsync(async () =>
             {
-                return false;
-            }
+                Booking? booking = await dbContext.Bookings
+                    .FirstOrDefaultAsync(b =>
+                        b.Id == id &&
+                        b.Skill.OwnerId == userId &&
+                        b.Status == BookingStatus.Confirmed);
 
-            DateTime endTime = booking.ScheduledAt
-                .AddMinutes(booking.Skill.DurationMinutes);
+                if (booking == null)
+                {
+                    return false;
+                }
 
-            if (endTime > DateTime.UtcNow)
-            {
-                return false;
-            }
+                DateTime endTime = booking.ScheduledAt
+                    .AddMinutes(booking.DurationMinutes);
 
-            booking.Status = BookingStatus.Completed;
+                if (endTime > DateTime.UtcNow)
+                {
+                    return false;
+                }
 
-            await dbContext.SaveChangesAsync();
+                await creditService.ReleaseAsync(booking);
 
-            return true;
+                booking.Status = BookingStatus.Completed;
+
+                await dbContext.SaveChangesAsync();
+
+                return true;
+            });
         }
 
         private async Task<bool> HasConflictAsync(
@@ -303,7 +331,32 @@ namespace SkillSwap.Services.Implementations
                     b.ScheduledAt < endTime &&
 
                     b.ScheduledAt.AddMinutes(
-                        b.Skill.DurationMinutes) > scheduledAt);
+                        b.DurationMinutes) > scheduledAt);
+        }
+
+        private async Task<T> ExecuteInTransactionAsync<T>(
+            Func<Task<T>> operation)
+        {
+            await using var transaction =
+                await dbContext.Database.BeginTransactionAsync(
+                    IsolationLevel.Serializable);
+
+            try
+            {
+                T result = await operation();
+
+                await transaction.CommitAsync();
+
+                return result;
+            }
+            catch
+            {
+                await transaction.RollbackAsync();
+
+                dbContext.ChangeTracker.Clear();
+
+                throw;
+            }
         }
     }
 }

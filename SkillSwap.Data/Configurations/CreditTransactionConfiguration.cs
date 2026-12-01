@@ -42,7 +42,9 @@ namespace SkillSwap.Data.Configurations
             {
                 t.UserId,
                 t.CreatedAt
-            });
+            })
+                .IsUnique()
+                .HasFilter("[BookingId] IS NOT NULL");
 
             builder.ToTable(t =>
             {

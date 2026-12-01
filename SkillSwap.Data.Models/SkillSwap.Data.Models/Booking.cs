@@ -26,6 +26,8 @@ namespace SkillSwap.Data.Models
 
         public int CreditCost { get; set; }
 
+        public int DurationMinutes { get; set; }
+
         public Review? Review { get; set; }
     }
 }

@@ -105,6 +105,7 @@ namespace SkillSwap.Web
             // Register application services.
             builder.Services.AddScoped<ISkillService, SkillService>();
             builder.Services.AddScoped<IBookingService, BookingService>();
+            builder.Services.AddScoped<ICreditService, CreditService>();
 
             var app = builder.Build();
 
