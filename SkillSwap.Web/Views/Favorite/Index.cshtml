@@ -1,0 +1,161 @@
+﻿
+@model IEnumerable<SkillSwap.Web.ViewModels.Skill.SkillViewModel>
+
+@{
+    ViewData["Title"] = "My Favorites";
+}
+
+<div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-2 mb-4">
+
+    <div>
+
+        <h1>My Favorites</h1>
+
+        <p class="text-muted mb-0">
+            Keep track of the skills you are interested in.
+        </p>
+
+    </div>
+
+    <a asp-controller="Skill"
+       asp-action="Index"
+       class="btn btn-primary">
+
+        Explore Skills
+
+    </a>
+
+</div>
+
+@if (!Model.Any())
+{
+    <div class="card bg-light">
+
+        <div class="card-body text-center p-5">
+
+            <div class="display-4 text-muted mb-3">
+                ♡
+            </div>
+
+            <h4>No favorites yet</h4>
+
+            <p class="text-muted">
+
+                Explore available skills and save
+                your favorites here.
+
+            </p>
+
+            <a asp-controller="Skill"
+               asp-action="Index"
+               class="btn btn-primary">
+
+                Discover Skills
+
+            </a>
+
+        </div>
+
+    </div>
+}
+else
+{
+    <p class="text-muted">
+
+        Saved skills: @Model.Count()
+
+    </p>
+
+    <div class="row g-4">
+
+        @foreach (var skill in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+
+                <div class="card h-100 shadow-sm">
+
+                    <div class="card-body">
+
+                        <div class="d-flex justify-content-between
+                                    align-items-center">
+
+                            <span class="badge bg-secondary">
+
+                                @skill.CategoryName
+
+                            </span>
+
+                            <span class="text-danger fs-4">
+                                ♥
+                            </span>
+
+                        </div>
+
+                        <h5 class="card-title mt-3">
+
+                            @skill.Title
+
+                        </h5>
+
+                        <p class="text-muted text-truncate">
+
+                            @skill.Description
+
+                        </p>
+
+                        <p>Level: @skill.Level</p>
+
+                        <p>
+                            Duration: @skill.DurationMinutes minutes
+                        </p>
+
+                        <p>Offered by: @skill.OwnerName</p>
+
+                        <strong>
+
+                            @skill.CreditCost credits
+
+                        </strong>
+
+                    </div>
+
+                    <div class="card-footer bg-transparent">
+
+                        <div class="d-flex gap-2">
+
+                            <a asp-controller="Skill"
+                               asp-action="Details"
+                               asp-route-id="@skill.Id"
+                               class="btn btn-outline-primary flex-grow-1">
+
+                                View Details
+
+                            </a>
+
+                            <form asp-action="Remove"
+                                  asp-route-skillId="@skill.Id"
+                                  method="post">
+
+                                <button type="submit"
+                                        class="btn btn-outline-danger"
+                                        aria-label="Remove from favorites"
+                                        title="Remove from favorites">
+
+                                    Remove
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+}

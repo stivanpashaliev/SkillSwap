@@ -1,21 +1,54 @@
 ﻿
+@using System.Security.Claims
+@using SkillSwap.Services.Interfaces
+
+@inject INotificationService NotificationService
+
+@{
+    int unreadNotifications = 0;
+
+    string? currentUserId = User.FindFirstValue(
+        ClaimTypes.NameIdentifier);
+
+    if (User.Identity?.IsAuthenticated == true &&
+        !string.IsNullOrEmpty(currentUserId))
+    {
+        unreadNotifications = await NotificationService
+            .GetUnreadCountAsync(currentUserId);
+    }
+}
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
+
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
     <title>@ViewData["Title"] - SkillSwap</title>
 
     <script type="importmap"></script>
 
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/SkillSwap.Web.styles.css" asp-append-version="true" />
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+
+    <link rel="stylesheet"
+          href="~/SkillSwap.Web.styles.css"
+          asp-append-version="true" />
+
 </head>
 <body>
 
     <header>
-        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom box-shadow mb-3">
+
+        <nav class="navbar navbar-expand-xl navbar-light
+                    bg-white border-bottom box-shadow mb-3">
 
             <div class="container-fluid">
 
@@ -23,7 +56,9 @@
                    asp-area=""
                    asp-controller="Home"
                    asp-action="Index">
+
                     SkillSwap
+
                 </a>
 
                 <button class="navbar-toggler"
@@ -39,46 +74,63 @@
                 </button>
 
                 <div id="navbarSupportedContent"
-                     class="navbar-collapse collapse justify-content-between">
+                     class="navbar-collapse collapse
+                            justify-content-between">
 
                     <ul class="navbar-nav flex-grow-1">
 
                         <li class="nav-item">
+
                             <a class="nav-link text-dark"
                                asp-area=""
                                asp-controller="Home"
                                asp-action="Index">
+
                                 Home
+
                             </a>
+
                         </li>
 
                         <li class="nav-item">
+
                             <a class="nav-link text-dark"
                                asp-area=""
                                asp-controller="Skill"
                                asp-action="Index">
+
                                 Explore Skills
+
                             </a>
+
                         </li>
 
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
+
                                 <a class="nav-link text-dark"
                                    asp-area=""
                                    asp-controller="Skill"
                                    asp-action="MySkills">
+
                                     My Skills
+
                                 </a>
+
                             </li>
 
                             <li class="nav-item">
+
                                 <a class="nav-link text-dark"
                                    asp-area=""
                                    asp-controller="Skill"
                                    asp-action="Create">
+
                                     Offer a Skill
+
                                 </a>
+
                             </li>
 
                             <li class="nav-item dropdown">
@@ -98,6 +150,7 @@
                                     aria-labelledby="bookingDropdown">
 
                                     <li>
+
                                         <a class="dropdown-item"
                                            asp-area=""
                                            asp-controller="Booking"
@@ -106,9 +159,11 @@
                                             My Bookings
 
                                         </a>
+
                                     </li>
 
                                     <li>
+
                                         <a class="dropdown-item"
                                            asp-area=""
                                            asp-controller="Booking"
@@ -117,6 +172,7 @@
                                             Received Bookings
 
                                         </a>
+
                                     </li>
 
                                 </ul>
@@ -140,6 +196,7 @@
                                     aria-labelledby="reviewDropdown">
 
                                     <li>
+
                                         <a class="dropdown-item"
                                            asp-area=""
                                            asp-controller="Review"
@@ -148,9 +205,11 @@
                                             My Reviews
 
                                         </a>
+
                                     </li>
 
                                     <li>
+
                                         <a class="dropdown-item"
                                            asp-area=""
                                            asp-controller="Review"
@@ -159,21 +218,54 @@
                                             Received Reviews
 
                                         </a>
+
                                     </li>
 
                                 </ul>
 
                             </li>
-                        }
 
-                        <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
-                               asp-controller="Home"
-                               asp-action="Privacy">
-                                Privacy
-                            </a>
-                        </li>
+                            <li class="nav-item">
+
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="Favorite"
+                                   asp-action="Index">
+
+                                    <span class="text-danger">
+                                        ♥
+                                    </span>
+
+                                    Favorites
+
+                                </a>
+
+                            </li>
+
+                            <li class="nav-item">
+
+                                <a class="nav-link text-dark"
+                                   asp-area=""
+                                   asp-controller="Notification"
+                                   asp-action="Index">
+
+                                    Notifications
+
+                                    @if (unreadNotifications > 0)
+                                    {
+                                        <span class="badge bg-danger rounded-pill">
+
+                                            @(unreadNotifications > 99
+                                                ? "99+"
+                                                : unreadNotifications.ToString())
+
+                                        </span>
+                                    }
+
+                                </a>
+
+                            </li>
+                        }
 
                     </ul>
 
@@ -193,7 +285,8 @@
 
             @if (TempData["SuccessMessage"] is string successMessage)
             {
-                <div class="alert alert-success alert-dismissible fade show"
+                <div class="alert alert-success
+                            alert-dismissible fade show"
                      role="alert">
 
                     @successMessage
@@ -202,6 +295,7 @@
                             class="btn-close"
                             data-bs-dismiss="alert"
                             aria-label="Close">
+
                     </button>
 
                 </div>
@@ -209,7 +303,8 @@
 
             @if (TempData["ErrorMessage"] is string errorMessage)
             {
-                <div class="alert alert-danger alert-dismissible fade show"
+                <div class="alert alert-danger
+                            alert-dismissible fade show"
                      role="alert">
 
                     @errorMessage
@@ -218,6 +313,7 @@
                             class="btn-close"
                             data-bs-dismiss="alert"
                             aria-label="Close">
+
                     </button>
 
                 </div>
@@ -238,7 +334,9 @@
             <a asp-area=""
                asp-controller="Home"
                asp-action="Privacy">
+
                 Privacy
+
             </a>
 
         </div>
@@ -246,8 +344,11 @@
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <script src="~/js/site.js"
+            asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 

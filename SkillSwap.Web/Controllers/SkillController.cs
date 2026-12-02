@@ -16,13 +16,16 @@ namespace SkillSwap.Web.Controllers
     {
         private readonly ISkillService skillService;
         private readonly IReviewService reviewService;
+        private readonly IFavoriteService favoriteService;
 
         public SkillController(
             ISkillService skillService,
-            IReviewService reviewService)
+            IReviewService reviewService,
+            IFavoriteService favoriteService)
         {
             this.skillService = skillService;
             this.reviewService = reviewService;
+            this.favoriteService = favoriteService;
         }
 
         [HttpGet]
@@ -51,6 +54,13 @@ namespace SkillSwap.Web.Controllers
 
             ViewBag.Reviews = await reviewService
                 .GetBySkillIdAsync(id);
+
+            string? userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier);
+
+            ViewBag.IsFavorite =
+                !string.IsNullOrEmpty(userId) &&
+                await favoriteService.IsFavoriteAsync(id, userId);
 
             return View(model);
         }
