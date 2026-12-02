@@ -15,10 +15,14 @@ namespace SkillSwap.Web.Controllers
     public class SkillController : Controller
     {
         private readonly ISkillService skillService;
+        private readonly IReviewService reviewService;
 
-        public SkillController(ISkillService skillService)
+        public SkillController(
+            ISkillService skillService,
+            IReviewService reviewService)
         {
             this.skillService = skillService;
+            this.reviewService = reviewService;
         }
 
         [HttpGet]
@@ -41,6 +45,12 @@ namespace SkillSwap.Web.Controllers
             {
                 return NotFound();
             }
+
+            ViewBag.ReviewSummary = await reviewService
+                .GetSkillSummaryAsync(id);
+
+            ViewBag.Reviews = await reviewService
+                .GetBySkillIdAsync(id);
 
             return View(model);
         }

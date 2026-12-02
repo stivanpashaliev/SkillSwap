@@ -181,12 +181,52 @@
             </div>
         }
 
-        @if (Model.Status == "Completed")
-        {
-            <div class="alert alert-success mt-4 mb-0">
-                The training session has been completed.
+
+@if (Model.Status == "Completed")
+{
+    <div class="alert alert-success mt-4">
+
+        The training session has been completed.
+
+    </div>
+
+    @if (ViewBag.CanReview == true)
+    {
+        <div class="card bg-light mt-3">
+
+            <div class="card-body">
+
+                <h5>How was your experience?</h5>
+
+                <p>
+                    Leave a review and help other users
+                    choose the right instructor.
+                </p>
+
+                <a asp-controller="Review"
+                   asp-action="Create"
+                   asp-route-bookingId="@Model.Id"
+                   class="btn btn-warning">
+
+                    ★ Leave a Review
+
+                </a>
+
             </div>
-        }
+
+        </div>
+    }
+    else if (ViewBag.HasReview == true)
+    {
+        <div class="alert alert-info mt-3 mb-0">
+
+            A review has already been submitted
+            for this training session.
+
+        </div>
+    }
+}
+
 
     </div>
 

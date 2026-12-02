@@ -1,0 +1,84 @@
+﻿
+@model IEnumerable<SkillSwap.Web.ViewModels.Review.ReviewViewModel>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-secondary">
+
+        No reviews yet.
+
+    </div>
+}
+else
+{
+    @foreach (var review in Model)
+    {
+        <div class="card shadow-sm mb-3">
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between
+                            align-items-start flex-wrap gap-2">
+
+                    <div>
+
+                        <h5 class="mb-1">
+                            @review.ReviewerName
+                        </h5>
+
+                        <p class="text-muted small mb-2">
+                            @review.CreatedAt.ToString("dd MMM yyyy")
+                        </p>
+
+                    </div>
+
+                    <div class="text-warning fs-5"
+                         aria-label="@($"{review.Rating} out of 5 stars")">
+
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= review.Rating)
+                            {
+                                <span>★</span>
+                            }
+                            else
+                            {
+                                <span>☆</span>
+                            }
+                        }
+
+                        <span class="text-dark small">
+
+                            @review.Rating/5
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <p class="fw-semibold mb-2">
+
+                    @review.SkillTitle
+
+                </p>
+
+                @if (!string.IsNullOrWhiteSpace(review.Comment))
+                {
+                    <p class="mb-0 text-break"
+                       style="white-space: pre-wrap;">@review.Comment</p>
+                }
+                else
+                {
+                    <p class="text-muted fst-italic mb-0">
+
+                        No written feedback.
+
+                    </p>
+                }
+
+            </div>
+
+        </div>
+    }
+}

@@ -1,0 +1,90 @@
+﻿
+@model IEnumerable<SkillSwap.Web.ViewModels.Review.ReviewViewModel>
+@using SkillSwap.Web.ViewModels.Review
+
+@{
+    ViewData["Title"] = "Received Reviews";
+
+    var summary = (ReviewSummaryViewModel)ViewBag.Summary;
+}
+
+<h1 class="mb-3">Received Reviews</h1>
+
+<p class="text-muted">
+
+    See what other users think about your training sessions.
+
+</p>
+
+<div class="mb-4">
+
+    <a asp-action="MyReviews"
+       class="btn btn-outline-primary">
+
+        My Reviews
+
+    </a>
+
+    <a asp-action="Received"
+       class="btn btn-primary">
+
+        Received Reviews
+
+    </a>
+
+</div>
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <h6 class="text-muted">Overall Instructor Rating</h6>
+
+        @if (summary.TotalReviews > 0)
+        {
+            <div class="d-flex align-items-center gap-3">
+
+                <h1 class="display-5 fw-bold mb-0">
+
+                    @summary.AverageRating.ToString("0.0")
+
+                </h1>
+
+                <div>
+
+                    <div class="text-warning fs-4">
+
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= Math.Round(summary.AverageRating))
+                            {
+                                <span>★</span>
+                            }
+                            else
+                            {
+                                <span>☆</span>
+                            }
+                        }
+
+                    </div>
+
+                    <span class="text-muted">
+
+                        Based on @summary.TotalReviews reviews
+
+                    </span>
+
+                </div>
+
+            </div>
+        }
+        else
+        {
+            <h4>Not rated yet</h4>
+        }
+
+    </div>
+
+</div>
+
+<partial name="_ReviewListPartial" model="Model" />

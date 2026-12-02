@@ -16,13 +16,16 @@ namespace SkillSwap.Web.Controllers
     {
         private readonly IBookingService bookingService;
         private readonly ISkillService skillService;
+        private readonly IReviewService reviewService;
 
         public BookingController(
             IBookingService bookingService,
-            ISkillService skillService)
+            ISkillService skillService,
+            IReviewService reviewService)
         {
             this.bookingService = bookingService;
             this.skillService = skillService;
+            this.reviewService = reviewService;
         }
 
         [HttpGet]
@@ -128,13 +131,21 @@ namespace SkillSwap.Web.Controllers
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
+            string userId = GetUserId();
+
             var model = await bookingService
-                .GetByIdAsync(id, GetUserId());
+                .GetByIdAsync(id, userId);
 
             if (model == null)
             {
                 return NotFound();
             }
+
+            ViewBag.CanReview = await reviewService
+                .CanReviewAsync(id, userId);
+
+            ViewBag.HasReview = await reviewService
+                .ExistsAsync(id);
 
             return View(model);
         }
