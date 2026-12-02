@@ -1,0 +1,60 @@
+﻿@model SkillSwap.Web.ViewModels.Skill.SkillQueryModel
+
+@{
+    ViewData["Title"] = "Explore Skills";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Explore Skills</h1>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <a asp-action="Create" class="btn btn-primary">
+            Offer a Skill
+        </a>
+    }
+</div>
+
+@if (!Model.Skills.Any())
+{
+    <div class="alert alert-info">
+        No skills available.
+    </div>
+}
+
+<div class="row g-4">
+    @foreach (var skill in Model.Skills)
+    {
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <span class="badge bg-secondary">
+                        @skill.CategoryName
+                    </span>
+
+                    <h5 class="card-title mt-3">
+                        @skill.Title
+                    </h5>
+
+                    <p class="card-text text-truncate">
+                        @skill.Description
+                    </p>
+
+                    <p>Level: @skill.Level</p>
+                    <p>Duration: @skill.DurationMinutes min</p>
+                    <p>Offered by: @skill.OwnerName</p>
+
+                    <strong>@skill.CreditCost credits</strong>
+                </div>
+
+                <div class="card-footer bg-transparent">
+                    <a asp-action="Details"
+                       asp-route-id="@skill.Id"
+                       class="btn btn-outline-primary w-100">
+                        View Details
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

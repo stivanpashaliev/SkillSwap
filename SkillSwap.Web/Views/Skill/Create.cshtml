@@ -1,0 +1,21 @@
+﻿@model SkillSwap.Web.ViewModels.Skill.SkillFormModel
+
+@{
+    ViewData["Title"] = "Offer a Skill";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+
+        <h1 class="mb-4">Offer a Skill</h1>
+
+        <form asp-action="Create" method="post">
+            <partial name="_SkillFormPartial" model="Model" />
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
