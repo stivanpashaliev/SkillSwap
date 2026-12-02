@@ -1,0 +1,203 @@
+﻿
+@model SkillSwap.Web.ViewModels.Credit.CreditWalletViewModel
+
+@{
+    ViewData["Title"] = "My Wallet";
+}
+
+<div class="mb-4">
+    <h1>My Wallet</h1>
+
+    <p class="text-muted">
+        Manage your credits and view your transaction history.
+    </p>
+</div>
+
+<div class="row mb-4">
+
+    <div class="col-md-6 col-lg-4">
+
+        <div class="card bg-primary text-white shadow-sm">
+
+            <div class="card-body p-4">
+
+                <h6>Available Balance</h6>
+
+                <h1 class="display-4 fw-bold">
+                    @Model.Balance
+                </h1>
+
+                <p class="mb-0">SkillSwap Credits</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="alert alert-info">
+
+    Earn credits by completing training sessions
+    and spend them to learn new skills.
+
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+
+    <a asp-controller="Skill"
+       asp-action="Index"
+       class="btn btn-primary">
+
+        Explore Skills
+
+    </a>
+
+    <a asp-controller="Skill"
+       asp-action="Create"
+       class="btn btn-outline-primary">
+
+        Offer a Skill
+
+    </a>
+
+</div>
+
+<h3 class="mb-3">Transaction History</h3>
+
+@if (!Model.Transactions.Any())
+{
+    <div class="alert alert-secondary">
+
+        No transactions have been recorded yet.
+
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead class="table-light">
+
+                <tr>
+                    <th>Date (UTC)</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Booking</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var transaction in Model.Transactions)
+                {
+                    string typeLabel = transaction.Type switch
+                    {
+                        "InitialBonus" => "Welcome Bonus",
+                        "Earned" => "Earned",
+                        "Spent" => "Spent",
+                        "Refund" => "Refund",
+                        _ => transaction.Type
+                    };
+
+                    string badgeClass = transaction.Type switch
+                    {
+                        "InitialBonus" => "bg-primary",
+                        "Earned" => "bg-success",
+                        "Spent" => "bg-danger",
+                        "Refund" => "bg-info text-dark",
+                        _ => "bg-secondary"
+                    };
+
+                    string description = transaction.Type switch
+                    {
+                        "InitialBonus" =>
+                            "Welcome to SkillSwap!",
+
+                        "Earned" =>
+                            "Training session completed",
+
+                        "Spent" =>
+                            "Credits reserved for a booking",
+
+                        "Refund" =>
+                            "Booking credits refunded",
+
+                        _ => "Credit transaction"
+                    };
+
+                    string amountClass = transaction.Amount > 0
+                        ? "text-success"
+                        : "text-danger";
+
+                    string amountText = transaction.Amount > 0
+                        ? $"+{transaction.Amount}"
+                        : transaction.Amount.ToString();
+
+                    <tr>
+
+                        <td>
+                            @transaction.CreatedAt.ToString("dd MMM yyyy, HH:mm")
+                        </td>
+
+                        <td>
+                            <span class="badge @badgeClass">
+                                @typeLabel
+                            </span>
+                        </td>
+
+                        <td>
+
+                            @description
+
+                            @if (!string.IsNullOrWhiteSpace(transaction.SkillTitle))
+                            {
+                                <div class="small text-muted">
+
+                                    @transaction.SkillTitle
+
+                                </div>
+                            }
+
+                        </td>
+
+                        <td class="@amountClass fw-bold">
+
+                            @amountText
+
+                        </td>
+
+                        <td>
+
+                            @if (transaction.BookingId.HasValue)
+                            {
+                                <a asp-controller="Booking"
+                                   asp-action="Details"
+                                   asp-route-id="@transaction.BookingId.Value"
+                                   class="btn btn-sm btn-outline-primary">
+
+                                    View Booking
+
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="text-muted">-</span>
+                            }
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+}
