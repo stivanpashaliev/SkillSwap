@@ -1,0 +1,84 @@
+﻿
+@model SkillSwap.Web.ViewModels.Booking.BookingFormModel
+@using SkillSwap.Web.ViewModels.Skill
+
+@{
+    ViewData["Title"] = "Book a Skill";
+
+    var skill = (SkillViewModel)ViewBag.Skill;
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+
+        <h1 class="mb-4">Book a Skill</h1>
+
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+
+                <h4>@skill.Title</h4>
+
+                <p class="text-muted">
+                    Offered by @skill.OwnerName
+                </p>
+
+                <p>Duration: @skill.DurationMinutes minutes</p>
+
+                <strong>
+                    Cost: @skill.CreditCost credits
+                </strong>
+
+            </div>
+        </div>
+
+        <form asp-action="Create" method="post">
+
+            <div asp-validation-summary="All"
+                 class="text-danger"></div>
+
+            <input asp-for="SkillId" type="hidden" />
+
+            <div class="mb-3">
+
+                <label asp-for="ScheduledAt"
+                       class="form-label"></label>
+
+                <input asp-for="ScheduledAt"
+                       type="datetime-local"
+                       asp-format="{0:yyyy-MM-ddTHH:mm}"
+                       class="form-control" />
+
+                <span asp-validation-for="ScheduledAt"
+                      class="text-danger"></span>
+
+                <small class="text-muted">
+                    Please enter the date and time in UTC.
+                </small>
+
+            </div>
+
+            <div class="alert alert-info">
+                Your credits will be reserved when you submit
+                the booking request.
+            </div>
+
+            <button type="submit"
+                    class="btn btn-primary">
+                Submit Booking
+            </button>
+
+            <a asp-controller="Skill"
+               asp-action="Details"
+               asp-route-id="@Model.SkillId"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -270,7 +270,12 @@ namespace SkillSwap.Services.Implementations
                         (b.Status == BookingStatus.Pending ||
                          b.Status == BookingStatus.Confirmed));
 
-                if (booking == null ||
+                if (booking == null)
+                {
+                    return false;
+                }
+
+                if (booking.Status == BookingStatus.Confirmed &&
                     booking.ScheduledAt <= DateTime.UtcNow)
                 {
                     return false;

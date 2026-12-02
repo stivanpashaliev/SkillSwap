@@ -1,0 +1,38 @@
+﻿
+@model IEnumerable<SkillSwap.Web.ViewModels.Booking.BookingViewModel>
+
+@{
+    ViewData["Title"] = "My Bookings";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <h1>My Bookings</h1>
+
+    <a asp-controller="Skill"
+       asp-action="Index"
+       class="btn btn-primary">
+        Explore Skills
+    </a>
+
+</div>
+
+<p class="text-muted">
+    Manage your requested training sessions.
+</p>
+
+<div class="mb-3">
+
+    <a asp-action="MyBookings"
+       class="btn btn-primary">
+        My Bookings
+    </a>
+
+    <a asp-action="Received"
+       class="btn btn-outline-primary">
+        Received Bookings
+    </a>
+
+</div>
+
+<partial name="_BookingListPartial" model="Model" />

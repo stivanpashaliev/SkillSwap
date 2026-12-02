@@ -1,4 +1,5 @@
-﻿@using System.Security.Claims
+﻿
+@using System.Security.Claims
 @model SkillSwap.Web.ViewModels.Skill.SkillViewModel
 
 @{
@@ -24,9 +25,11 @@
         <hr />
 
         <h4>About this skill</h4>
+
         <p>@Model.Description</p>
 
         <dl class="row">
+
             <dt class="col-sm-3">Level</dt>
             <dd class="col-sm-9">@Model.Level</dd>
 
@@ -39,20 +42,44 @@
             <dd class="col-sm-9">
                 @Model.CreditCost credits
             </dd>
+
         </dl>
 
-        @if (isOwner)
-        {
-            <a asp-action="Edit"
-               asp-route-id="@Model.Id"
-               class="btn btn-warning">
-                Edit Skill
-            </a>
-        }
+        <div class="d-flex flex-wrap gap-2">
 
-        <a asp-action="Index"
-           class="btn btn-outline-secondary">
-            Back to Skills
-        </a>
+            @if (isOwner)
+            {
+                <a asp-action="Edit"
+                   asp-route-id="@Model.Id"
+                   class="btn btn-warning">
+                    Edit Skill
+                </a>
+            }
+            else if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Booking"
+                   asp-action="Create"
+                   asp-route-skillId="@Model.Id"
+                   class="btn btn-primary">
+                    Book Skill
+                </a>
+            }
+            else
+            {
+                <a asp-area="Identity"
+                   asp-page="/Account/Login"
+                   asp-route-returnUrl="@Url.Action("Details", "Skill", new { id = Model.Id })"
+                   class="btn btn-primary">
+                    Log in to Book
+                </a>
+            }
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Back to Skills
+            </a>
+
+        </div>
+
     </div>
 </div>

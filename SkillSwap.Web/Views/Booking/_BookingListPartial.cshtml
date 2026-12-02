@@ -1,0 +1,77 @@
+﻿
+@model IEnumerable<SkillSwap.Web.ViewModels.Booking.BookingViewModel>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        No bookings found.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>Skill</th>
+                    <th>Instructor</th>
+                    <th>Learner</th>
+                    <th>Scheduled (UTC)</th>
+                    <th>Credits</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var booking in Model)
+                {
+                    string badgeClass = booking.Status switch
+                    {
+                        "Pending" => "bg-warning text-dark",
+                        "Confirmed" => "bg-primary",
+                        "Completed" => "bg-success",
+                        "Cancelled" => "bg-secondary",
+                        "Rejected" => "bg-danger",
+                        _ => "bg-secondary"
+                    };
+
+                    <tr>
+
+                        <td>@booking.SkillTitle</td>
+                        <td>@booking.OwnerName</td>
+                        <td>@booking.LearnerName</td>
+
+                        <td>
+                            @booking.ScheduledAt.ToString("dd MMM yyyy, HH:mm")
+                        </td>
+
+                        <td>@booking.CreditCost</td>
+
+                        <td>
+                            <span class="badge @badgeClass">
+                                @booking.Status
+                            </span>
+                        </td>
+
+                        <td>
+                            <a asp-controller="Booking"
+                               asp-action="Details"
+                               asp-route-id="@booking.Id"
+                               class="btn btn-sm btn-outline-primary">
+                                Details
+                            </a>
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+}

@@ -1,0 +1,193 @@
+﻿
+@using System.Security.Claims
+@model SkillSwap.Web.ViewModels.Booking.BookingViewModel
+
+@{
+    ViewData["Title"] = "Booking Details";
+
+    string? userId = User.FindFirstValue(
+        ClaimTypes.NameIdentifier);
+
+    bool isOwner = userId == Model.OwnerId;
+    bool isLearner = userId == Model.LearnerId;
+
+    bool isPending = Model.Status == "Pending";
+    bool isConfirmed = Model.Status == "Confirmed";
+
+    bool hasStarted =
+        Model.ScheduledAt <= DateTime.UtcNow;
+
+    bool hasEnded =
+        Model.ScheduledAt.AddMinutes(Model.DurationMinutes)
+        <= DateTime.UtcNow;
+
+    bool canCancel =
+        (isOwner || isLearner) &&
+        (isPending || (isConfirmed && !hasStarted));
+
+    string badgeClass = Model.Status switch
+    {
+        "Pending" => "bg-warning text-dark",
+        "Confirmed" => "bg-primary",
+        "Completed" => "bg-success",
+        "Rejected" => "bg-danger",
+        "Cancelled" => "bg-secondary",
+        _ => "bg-secondary"
+    };
+}
+
+<div class="card shadow-sm">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between align-items-center">
+
+            <h1>Booking Details</h1>
+
+            <span class="badge @badgeClass fs-6">
+                @Model.Status
+            </span>
+
+        </div>
+
+        <hr />
+
+        <h3>@Model.SkillTitle</h3>
+
+        <dl class="row mt-4">
+
+            <dt class="col-sm-4">Instructor</dt>
+            <dd class="col-sm-8">@Model.OwnerName</dd>
+
+            <dt class="col-sm-4">Learner</dt>
+            <dd class="col-sm-8">@Model.LearnerName</dd>
+
+            <dt class="col-sm-4">Scheduled time</dt>
+            <dd class="col-sm-8">
+                @Model.ScheduledAt.ToString("dd MMM yyyy, HH:mm") UTC
+            </dd>
+
+            <dt class="col-sm-4">Duration</dt>
+            <dd class="col-sm-8">
+                @Model.DurationMinutes minutes
+            </dd>
+
+            <dt class="col-sm-4">Credit cost</dt>
+            <dd class="col-sm-8">
+                @Model.CreditCost credits
+            </dd>
+
+            <dt class="col-sm-4">Created on</dt>
+            <dd class="col-sm-8">
+                @Model.CreatedAt.ToString("dd MMM yyyy, HH:mm") UTC
+            </dd>
+
+        </dl>
+
+        <hr />
+
+        <div class="d-flex flex-wrap gap-2">
+
+            @if (isOwner && isPending && !hasStarted)
+            {
+                <form asp-action="Confirm"
+                      asp-route-id="@Model.Id"
+                      method="post">
+
+                    <button class="btn btn-success"
+                            type="submit">
+                        Confirm Booking
+                    </button>
+
+                </form>
+            }
+
+            @if (isOwner && isPending)
+            {
+                <form asp-action="Reject"
+                      asp-route-id="@Model.Id"
+                      method="post"
+                      onsubmit="return confirm('Reject this booking?');">
+
+                    <button class="btn btn-danger"
+                            type="submit">
+                        Reject Booking
+                    </button>
+
+                </form>
+            }
+
+            @if (canCancel)
+            {
+                <form asp-action="Cancel"
+                      asp-route-id="@Model.Id"
+                      method="post"
+                      onsubmit="return confirm('Cancel this booking?');">
+
+                    <button class="btn btn-outline-danger"
+                            type="submit">
+                        Cancel Booking
+                    </button>
+
+                </form>
+            }
+
+            @if (isOwner && isConfirmed && hasEnded)
+            {
+                <form asp-action="Complete"
+                      asp-route-id="@Model.Id"
+                      method="post"
+                      onsubmit="return confirm('Complete this training session?');">
+
+                    <button class="btn btn-success"
+                            type="submit">
+                        Complete Booking
+                    </button>
+
+                </form>
+            }
+
+            @if (isOwner)
+            {
+                <a asp-action="Received"
+                   class="btn btn-secondary">
+                    Back to Received Bookings
+                </a>
+            }
+            else
+            {
+                <a asp-action="MyBookings"
+                   class="btn btn-secondary">
+                    Back to My Bookings
+                </a>
+            }
+
+        </div>
+
+        @if (isConfirmed && !hasEnded)
+        {
+            <div class="alert alert-info mt-4 mb-0">
+                This booking can be completed after the
+                scheduled training session has ended.
+            </div>
+        }
+
+        @if (isPending && hasStarted)
+        {
+            <div class="alert alert-warning mt-4 mb-0">
+                The scheduled time has passed.
+                Cancel or reject this request to release
+                the reserved credits.
+            </div>
+        }
+
+        @if (Model.Status == "Completed")
+        {
+            <div class="alert alert-success mt-4 mb-0">
+                The training session has been completed.
+            </div>
+        }
+
+    </div>
+
+</div>
