@@ -1,11 +1,22 @@
-﻿@model SkillSwap.Web.ViewModels.Skill.SkillQueryModel
+﻿
+@model SkillSwap.Web.ViewModels.Skill.SkillQueryModel
 
 @{
     ViewData["Title"] = "Explore Skills";
+
+    int totalPages = Math.Max(1, (int)Math.Ceiling(
+        Model.TotalSkillsCount / (double)Model.SkillsPerPage));
 }
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>Explore Skills</h1>
+<div class="d-flex justify-content-between
+            align-items-center flex-wrap gap-2 mb-4">
+
+    <div>
+        <h1>Explore Skills</h1>
+        <p class="text-muted mb-0">
+            Discover new skills and learn from other members.
+        </p>
+    </div>
 
     @if (User.Identity?.IsAuthenticated == true)
     {
@@ -13,48 +24,268 @@
             Offer a Skill
         </a>
     }
+
+</div>
+
+<!-- Search and filtering -->
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body">
+
+        <form asp-action="Index" method="get">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <label asp-for="SearchTerm"
+                           class="form-label">
+                        Search
+                    </label>
+
+                    <input asp-for="SearchTerm"
+                           class="form-control"
+                           placeholder="Search for a skill..." />
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="CategoryId"
+                           class="form-label">
+                        Category
+                    </label>
+
+                    <select asp-for="CategoryId"
+                            class="form-select">
+
+                        <option value="">All Categories</option>
+
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category.Id">
+                                @category.Name
+                            </option>
+                        }
+
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Level"
+                           class="form-label">
+                        Skill Level
+                    </label>
+
+                    <select asp-for="Level"
+                            class="form-select">
+
+                        <option value="">Any Level</option>
+                        <option value="0">Beginner</option>
+                        <option value="1">Intermediate</option>
+                        <option value="2">Advanced</option>
+                        <option value="3">All Levels</option>
+
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label asp-for="SkillsPerPage"
+                           class="form-label">
+                        Per Page
+                    </label>
+
+                    <select asp-for="SkillsPerPage"
+                            class="form-select">
+
+                        <option value="6">6</option>
+                        <option value="12">12</option>
+                        <option value="24">24</option>
+
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Search
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Reset Filters
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- Results -->
+<div class="d-flex justify-content-between
+            align-items-center mb-3">
+
+    <p class="text-muted mb-0">
+        @Model.TotalSkillsCount skill(s) found
+    </p>
+
+    @if (Model.TotalSkillsCount > 0)
+    {
+        <span class="text-muted">
+            Page @Model.CurrentPage of @totalPages
+        </span>
+    }
+
 </div>
 
 @if (!Model.Skills.Any())
 {
-    <div class="alert alert-info">
-        No skills available.
+    <div class="card bg-light">
+        <div class="card-body text-center p-5">
+
+            <h4>No skills found</h4>
+
+            <p class="text-muted">
+                Try changing your search or filters.
+            </p>
+
+            <a asp-action="Index"
+               class="btn btn-outline-primary">
+                Clear Filters
+            </a>
+
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+
+        @foreach (var skill in Model.Skills)
+        {
+            <div class="col-md-6 col-lg-4">
+
+                <div class="card h-100 shadow-sm">
+
+                    <div class="card-body">
+
+                        <span class="badge bg-secondary">
+                            @skill.CategoryName
+                        </span>
+
+                        <h5 class="card-title mt-3">
+                            @skill.Title
+                        </h5>
+
+                        <p class="card-text text-truncate">
+                            @skill.Description
+                        </p>
+
+                        <p>Level: @skill.Level</p>
+
+                        <p>
+                            Duration: @skill.DurationMinutes min
+                        </p>
+
+                        <p>
+                            Offered by: @skill.OwnerName
+                        </p>
+
+                        <strong>
+                            @skill.CreditCost credits
+                        </strong>
+
+                    </div>
+
+                    <div class="card-footer bg-transparent">
+
+                        <a asp-action="Details"
+                           asp-route-id="@skill.Id"
+                           class="btn btn-outline-primary w-100">
+
+                            View Details
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
     </div>
 }
 
-<div class="row g-4">
-    @foreach (var skill in Model.Skills)
-    {
-        <div class="col-md-6 col-lg-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <span class="badge bg-secondary">
-                        @skill.CategoryName
-                    </span>
+<!-- Pagination -->
+@if (totalPages > 1)
+{
+    <nav class="mt-4" aria-label="Skill pagination">
 
-                    <h5 class="card-title mt-3">
-                        @skill.Title
-                    </h5>
+        <ul class="pagination justify-content-center flex-wrap">
 
-                    <p class="card-text text-truncate">
-                        @skill.Description
-                    </p>
+            @if (Model.CurrentPage > 1)
+            {
+                <li class="page-item">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-CurrentPage="@(Model.CurrentPage - 1)"
+                       asp-route-SearchTerm="@Model.SearchTerm"
+                       asp-route-CategoryId="@Model.CategoryId"
+                       asp-route-Level="@Model.Level"
+                       asp-route-SkillsPerPage="@Model.SkillsPerPage">
 
-                    <p>Level: @skill.Level</p>
-                    <p>Duration: @skill.DurationMinutes min</p>
-                    <p>Offered by: @skill.OwnerName</p>
+                        Previous
 
-                    <strong>@skill.CreditCost credits</strong>
-                </div>
-
-                <div class="card-footer bg-transparent">
-                    <a asp-action="Details"
-                       asp-route-id="@skill.Id"
-                       class="btn btn-outline-primary w-100">
-                        View Details
                     </a>
-                </div>
-            </div>
-        </div>
-    }
-</div>
+                </li>
+            }
+
+            @for (int pageNumber = Math.Max(1, Model.CurrentPage - 2);
+                pageNumber <= Math.Min(totalPages, Model.CurrentPage + 2);
+                pageNumber++)
+            {
+                <li class="page-item @(pageNumber == Model.CurrentPage ? "active" : "")">
+            
+                    <a class="page-link"
+                       aria-current="@(pageNumber == Model.CurrentPage ? "page" : null)"
+                       asp-action="Index"
+                       asp-route-CurrentPage="@pageNumber"
+                       asp-route-SearchTerm="@Model.SearchTerm"
+                       asp-route-CategoryId="@Model.CategoryId"
+                       asp-route-Level="@Model.Level"
+                       asp-route-SkillsPerPage="@Model.SkillsPerPage">
+            
+                        @pageNumber
+            
+                    </a>
+            
+                </li>
+            }
+
+            @if (Model.CurrentPage < totalPages)
+            {
+                <li class="page-item">
+
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-CurrentPage="@(Model.CurrentPage + 1)"
+                       asp-route-SearchTerm="@Model.SearchTerm"
+                       asp-route-CategoryId="@Model.CategoryId"
+                       asp-route-Level="@Model.Level"
+                       asp-route-SkillsPerPage="@Model.SkillsPerPage">
+
+                        Next
+
+                    </a>
+
+                </li>
+            }
+
+        </ul>
+
+    </nav>
+}
