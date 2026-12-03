@@ -1,0 +1,295 @@
+﻿
+@model DashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="mb-4">
+
+    <span class="badge bg-dark mb-2">
+        Administration
+    </span>
+
+    <h1>Admin Dashboard</h1>
+
+    <p class="text-muted">
+        Monitor platform activity and application statistics.
+    </p>
+
+</div>
+
+<!-- Main statistics -->
+
+<div class="row g-4 mb-4">
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+
+                <h6 class="text-muted">Total Users</h6>
+
+                <h2 class="display-6 fw-bold text-primary">
+                    @Model.TotalUsers
+                </h2>
+
+                <small class="text-muted">
+                    Registered accounts
+                </small>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+
+                <h6 class="text-muted">Total Skills</h6>
+
+                <h2 class="display-6 fw-bold text-success">
+                    @Model.TotalSkills
+                </h2>
+
+                <small class="text-muted">
+                    Available and inactive listings
+                </small>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+
+                <h6 class="text-muted">Total Bookings</h6>
+
+                <h2 class="display-6 fw-bold text-warning">
+                    @Model.TotalBookings
+                </h2>
+
+                <small class="text-muted">
+                    All learning sessions
+                </small>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 col-xl-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+
+                <h6 class="text-muted">Total Reviews</h6>
+
+                <h2 class="display-6 fw-bold text-info">
+                    @Model.TotalReviews
+                </h2>
+
+                <small class="text-muted">
+                    Submitted reviews
+                </small>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Skill statistics -->
+
+<div class="row g-4 mb-4">
+
+    <div class="col-lg-6">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-header bg-white fw-bold">
+                Skill Overview
+            </div>
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between
+                            align-items-center mb-3">
+
+                    <span>Active Skills</span>
+
+                    <span class="badge bg-success">
+                        @Model.ActiveSkills
+                    </span>
+
+                </div>
+
+                <div class="d-flex justify-content-between
+                            align-items-center mb-3">
+
+                    <span>Inactive Skills</span>
+
+                    <span class="badge bg-secondary">
+                        @Model.InactiveSkills
+                    </span>
+
+                </div>
+
+                <div class="d-flex justify-content-between
+                            align-items-center">
+
+                    <span>Total Categories</span>
+
+                    <strong>@Model.TotalCategories</strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Credit statistics -->
+
+    <div class="col-lg-6">
+
+        <div class="card shadow-sm h-100">
+
+            <div class="card-header bg-white fw-bold">
+                Credit Economy
+            </div>
+
+            <div class="card-body">
+
+                <p class="text-muted">
+                    Combined available credit balance
+                </p>
+
+                <h2 class="display-6 fw-bold text-primary">
+
+                    @Model.TotalCredits
+
+                    <small class="fs-6">credits</small>
+
+                </h2>
+
+                <small class="text-muted">
+                    Across all registered accounts.
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Booking statistics -->
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-header bg-white fw-bold">
+        Booking Overview
+    </div>
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table align-middle mb-0">
+
+                <thead>
+
+                    <tr>
+                        <th>Status</th>
+                        <th class="text-end">Count</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+                        <td>
+                            <span class="badge bg-warning text-dark">
+                                Pending
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            @Model.PendingBookings
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <span class="badge bg-primary">
+                                Confirmed
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            @Model.ConfirmedBookings
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <span class="badge bg-success">
+                                Completed
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            @Model.CompletedBookings
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <span class="badge bg-secondary">
+                                Cancelled
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            @Model.CancelledBookings
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td>
+                            <span class="badge bg-danger">
+                                Rejected
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            @Model.RejectedBookings
+                        </td>
+                    </tr>
+
+                </tbody>
+
+                <tfoot>
+
+                    <tr class="fw-bold">
+                        <td>Total</td>
+                        <td class="text-end">
+                            @Model.TotalBookings
+                        </td>
+                    </tr>
+
+                </tfoot>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<a asp-area=""
+   asp-controller="Home"
+   asp-action="Index"
+   class="btn btn-outline-secondary">
+
+    Back to Website
+
+</a>

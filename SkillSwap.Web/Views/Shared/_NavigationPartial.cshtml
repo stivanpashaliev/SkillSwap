@@ -1,6 +1,7 @@
 ﻿
 @using System.Security.Claims
 @using SkillSwap.Services.Interfaces
+@using static SkillSwap.Common.ApplicationConstants
 
 @inject INotificationService NotificationService
 
@@ -205,6 +206,22 @@
                             </a>
 
                         </li>
+
+                        @if (User.IsInRole(AdministratorRoleName))
+                        {
+                            <li class="nav-item">
+
+                                <a class="nav-link fw-bold text-primary"
+                                   asp-area="Admin"
+                                   asp-controller="Dashboard"
+                                   asp-action="Index">
+
+                                    Admin Panel
+
+                                </a>
+
+                            </li>
+                        }
                     }
 
                 </ul>
