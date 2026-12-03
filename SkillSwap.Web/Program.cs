@@ -145,6 +145,21 @@ namespace SkillSwap.Web
                     userManager,
                     adminEmail,
                     adminPassword);
+
+                // Seed demonstration data in Development only.
+                if (app.Environment.IsDevelopment() &&
+                    app.Configuration.GetValue<bool>("DemoData:Enabled"))
+                {
+                    string demoPassword =
+                        app.Configuration["DemoData:Password"]
+                        ?? throw new InvalidOperationException(
+                            "Demo data password is not configured.");
+
+                    await new DemoDataSeeder().SeedAsync(
+                        dbContext,
+                        userManager,
+                        demoPassword);
+                }
             }
 
             // Configure the HTTP request pipeline.
