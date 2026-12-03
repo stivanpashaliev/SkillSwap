@@ -1,0 +1,37 @@
+﻿
+@model SkillSwap.Web.ViewModels.Skill.SkillViewModel
+
+<div class="card-body">
+
+    <span class="badge bg-secondary">
+        @Model.CategoryName
+    </span>
+
+    <h5 class="card-title mt-3">
+        @Model.Title
+    </h5>
+
+    <p class="card-text text-muted text-truncate">
+        @Model.Description
+    </p>
+
+    <p class="mb-2">
+        <strong>Level:</strong>
+        @Model.Level
+    </p>
+
+    <p class="mb-2">
+        <strong>Duration:</strong>
+        @Model.DurationMinutes minutes
+    </p>
+
+    <p class="mb-3">
+        <strong>Offered by:</strong>
+        @Model.OwnerName
+    </p>
+
+    <span class="fw-bold text-primary">
+        @Model.CreditCost credits
+    </span>
+
+</div>

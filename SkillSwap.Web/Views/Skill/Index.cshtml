@@ -164,58 +164,35 @@ else
 {
     <div class="row g-4">
 
-        @foreach (var skill in Model.Skills)
-        {
-            <div class="col-md-6 col-lg-4">
-
-                <div class="card h-100 shadow-sm">
-
-                    <div class="card-body">
-
-                        <span class="badge bg-secondary">
-                            @skill.CategoryName
-                        </span>
-
-                        <h5 class="card-title mt-3">
-                            @skill.Title
-                        </h5>
-
-                        <p class="card-text text-truncate">
-                            @skill.Description
-                        </p>
-
-                        <p>Level: @skill.Level</p>
-
-                        <p>
-                            Duration: @skill.DurationMinutes min
-                        </p>
-
-                        <p>
-                            Offered by: @skill.OwnerName
-                        </p>
-
-                        <strong>
-                            @skill.CreditCost credits
-                        </strong>
-
-                    </div>
-
-                    <div class="card-footer bg-transparent">
-
-                        <a asp-action="Details"
-                           asp-route-id="@skill.Id"
-                           class="btn btn-outline-primary w-100">
-
-                            View Details
-
-                        </a>
-
-                    </div>
-
+       
+    @foreach (var skill in Model.Skills)
+    {
+        <div class="col-md-6 col-lg-4">
+    
+            <div class="card h-100 shadow-sm">
+    
+                <partial name="_SkillCardPartial"
+                         model="skill" />
+    
+                <div class="card-footer bg-transparent">
+    
+                    <a asp-area=""
+                       asp-controller="Skill"
+                       asp-action="Details"
+                       asp-route-id="@skill.Id"
+                       class="btn btn-outline-primary w-100">
+    
+                        View Details
+    
+                    </a>
+    
                 </div>
-
+    
             </div>
-        }
+    
+        </div>
+    }
+
 
     </div>
 }

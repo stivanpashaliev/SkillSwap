@@ -1,0 +1,219 @@
+﻿
+@using System.Security.Claims
+@using SkillSwap.Services.Interfaces
+
+@inject INotificationService NotificationService
+
+@{
+    int unreadNotifications = 0;
+
+    string? currentUserId = User.FindFirstValue(
+        ClaimTypes.NameIdentifier);
+
+    if (User.Identity?.IsAuthenticated == true &&
+        !string.IsNullOrEmpty(currentUserId))
+    {
+        unreadNotifications = await NotificationService
+            .GetUnreadCountAsync(currentUserId);
+    }
+}
+
+<header>
+    <nav class="navbar navbar-expand-xl navbar-light
+                bg-white border-bottom shadow-sm mb-4">
+
+        <div class="container-fluid">
+
+            <a class="navbar-brand fw-bold"
+               asp-area=""
+               asp-controller="Home"
+               asp-action="Index">
+                SkillSwap
+            </a>
+
+            <button class="navbar-toggler"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#mainNavigation"
+                    aria-controls="mainNavigation"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+
+                <span class="navbar-toggler-icon"></span>
+
+            </button>
+
+            <div id="mainNavigation"
+                 class="navbar-collapse collapse">
+
+                <ul class="navbar-nav me-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           asp-area=""
+                           asp-controller="Home"
+                           asp-action="Index">
+                            Home
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           asp-area=""
+                           asp-controller="Skill"
+                           asp-action="Index">
+                            Explore Skills
+                        </a>
+                    </li>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <li class="nav-item dropdown">
+
+                            <a class="nav-link dropdown-toggle"
+                               href="#"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+                                Skills
+                            </a>
+
+                            <ul class="dropdown-menu">
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-area=""
+                                       asp-controller="Skill"
+                                       asp-action="MySkills">
+                                        My Skills
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-area=""
+                                       asp-controller="Skill"
+                                       asp-action="Create">
+                                        Offer a Skill
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </li>
+
+                        <li class="nav-item dropdown">
+
+                            <a class="nav-link dropdown-toggle"
+                               href="#"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+                                Bookings
+                            </a>
+
+                            <ul class="dropdown-menu">
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-area=""
+                                       asp-controller="Booking"
+                                       asp-action="MyBookings">
+                                        My Bookings
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-area=""
+                                       asp-controller="Booking"
+                                       asp-action="Received">
+                                        Received Bookings
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </li>
+
+                        <li class="nav-item dropdown">
+
+                            <a class="nav-link dropdown-toggle"
+                               href="#"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+                                Reviews
+                            </a>
+
+                            <ul class="dropdown-menu">
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-area=""
+                                       asp-controller="Review"
+                                       asp-action="MyReviews">
+                                        My Reviews
+                                    </a>
+                                </li>
+
+                                <li>
+                                    <a class="dropdown-item"
+                                       asp-area=""
+                                       asp-controller="Review"
+                                       asp-action="Received">
+                                        Received Reviews
+                                    </a>
+                                </li>
+
+                            </ul>
+
+                        </li>
+
+                        <li class="nav-item">
+
+                            <a class="nav-link"
+                               asp-area=""
+                               asp-controller="Favorite"
+                               asp-action="Index">
+
+                                <span class="text-danger">♥</span>
+                                Favorites
+
+                            </a>
+
+                        </li>
+
+                        <li class="nav-item">
+
+                            <a class="nav-link"
+                               asp-area=""
+                               asp-controller="Notification"
+                               asp-action="Index">
+
+                                Notifications
+
+                                @if (unreadNotifications > 0)
+                                {
+                                    <span class="badge bg-danger rounded-pill">
+                                        @(unreadNotifications > 99
+                                            ? "99+"
+                                            : unreadNotifications.ToString())
+                                    </span>
+                                }
+
+                            </a>
+
+                        </li>
+                    }
+
+                </ul>
+
+                <partial name="_LoginPartial" />
+
+            </div>
+
+        </div>
+
+    </nav>
+</header>
