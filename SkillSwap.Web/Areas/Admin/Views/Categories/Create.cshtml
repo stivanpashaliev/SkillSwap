@@ -1,0 +1,53 @@
+﻿
+@model CategoryFormModel
+
+@{
+    ViewData["Title"] = "Create Category";
+}
+
+<div class="row justify-content-center">
+
+    <div class="col-lg-7">
+
+        <h1 class="mb-4">Create Category</h1>
+
+        <div class="card shadow-sm">
+
+            <div class="card-body p-4">
+
+                <form asp-action="Create" method="post">
+
+                    <partial name="_CategoryFormPartial"
+                             model="Model" />
+
+                    <div class="d-flex gap-2">
+
+                        <button type="submit"
+                                class="btn btn-primary">
+
+                            Create Category
+
+                        </button>
+
+                        <a asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            Cancel
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="/Views/Shared/_ValidationScriptsPartial.cshtml" />
+}

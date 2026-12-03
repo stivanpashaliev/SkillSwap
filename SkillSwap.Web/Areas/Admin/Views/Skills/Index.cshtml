@@ -1,0 +1,151 @@
+﻿
+@model IEnumerable<SkillManagementViewModel>
+
+@{
+    ViewData["Title"] = "Manage Skills";
+}
+
+<div class="mb-4">
+
+    <h1>Manage Skills</h1>
+
+    <p class="text-muted">
+        Review and moderate skill listings on the platform.
+    </p>
+
+</div>
+
+<div class="card shadow-sm mb-4">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle mb-0">
+
+            <thead class="table-light">
+
+                <tr>
+                    <th>Skill</th>
+                    <th>Owner</th>
+                    <th>Category</th>
+                    <th>Credits</th>
+                    <th>Bookings</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var skill in Model)
+                {
+                    <tr>
+
+                        <td class="fw-semibold">
+                            @skill.Title
+                        </td>
+
+                        <td>@skill.OwnerName</td>
+
+                        <td>@skill.CategoryName</td>
+
+                        <td>@skill.CreditCost</td>
+
+                        <td>@skill.TotalBookings</td>
+
+                        <td>
+
+                            @if (skill.IsActive)
+                            {
+                                <span class="badge bg-success">
+                                    Active
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">
+                                    Inactive
+                                </span>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            <div class="d-flex gap-2">
+
+                                @if (skill.IsActive)
+                                {
+                                    <a asp-area=""
+                                       asp-controller="Skill"
+                                       asp-action="Details"
+                                       asp-route-id="@skill.Id"
+                                       class="btn btn-sm btn-outline-primary">
+
+                                        View
+
+                                    </a>
+
+                                    <form asp-action="Deactivate"
+                                          asp-route-id="@skill.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Deactivate this skill?');">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger">
+
+                                            Deactivate
+
+                                        </button>
+
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-action="Activate"
+                                          asp-route-id="@skill.Id"
+                                          method="post"
+                                          onsubmit="return confirm('Activate this skill?');">
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-success">
+
+                                            Activate
+
+                                        </button>
+
+                                    </form>
+                                }
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+                }
+
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="7"
+                            class="text-center text-muted py-4">
+                            No skills found.
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<a asp-area="Admin"   asp-controller="Dashboard"
+   asp-action="Index"
+   class="btn btn-outline-secondary">
+
+    Back to Dashboard
+
+</a>

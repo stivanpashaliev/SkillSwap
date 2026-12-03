@@ -110,6 +110,7 @@ namespace SkillSwap.Web
             builder.Services.AddScoped<IFavoriteService, FavoriteService>();
             builder.Services.AddScoped<INotificationService, NotificationService>();
             builder.Services.AddScoped<IAdminService, AdminService>();
+            builder.Services.AddScoped<IAdminModerationService, AdminModerationService>();
 
             var app = builder.Build();
 
