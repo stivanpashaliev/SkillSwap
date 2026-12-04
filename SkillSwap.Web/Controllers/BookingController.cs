@@ -81,15 +81,6 @@ namespace SkillSwap.Web.Controllers
             model.ScheduledAt = DateTime.SpecifyKind(
                 model.ScheduledAt, DateTimeKind.Utc);
 
-            if (model.ScheduledAt > DateTime.UtcNow.AddYears(1))
-            {
-                ModelState.AddModelError(
-                    nameof(model.ScheduledAt),
-                    "Bookings must be scheduled within one year.");
-
-                return View(model);
-            }
-
             try
             {
                 int id = await bookingService

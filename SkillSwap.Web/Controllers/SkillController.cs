@@ -33,6 +33,11 @@ namespace SkillSwap.Web.Controllers
         public async Task<IActionResult> Index(
             SkillQueryModel model)
         {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest();
+            }
+
             model = await skillService.GetAllAsync(model);
 
             return View(model);

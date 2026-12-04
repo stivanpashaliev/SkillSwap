@@ -24,6 +24,17 @@
 
             public const int MinCreditCost = 1;
             public const int MaxCreditCost = 100;
+
+            public const int MinDurationMinutes = 1;
+            public const int MaxDurationMinutes = 480;
+
+            public const int SearchTermMaxLength = 100;
+            public const int MaxSkillsPerPage = 50;
+        }
+
+        public static class Booking
+        {
+            public const int MaxBookingYearsAhead = 1;
         }
 
         public static class Review

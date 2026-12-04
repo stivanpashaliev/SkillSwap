@@ -22,7 +22,7 @@ namespace SkillSwap.Web.ViewModels.Skill
         [Display(Name = "Credit cost")]
         public int CreditCost { get; set; }
 
-        [Range(1, int.MaxValue)]
+        [Range(MinDurationMinutes, MaxDurationMinutes)]
         [Display(Name = "Duration in minutes")]
         public int DurationMinutes { get; set; }
 

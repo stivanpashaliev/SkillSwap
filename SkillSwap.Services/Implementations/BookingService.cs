@@ -8,6 +8,7 @@ using SkillSwap.Data.Models;
 using SkillSwap.Data.Models.Enums;
 using SkillSwap.Services.Interfaces;
 using SkillSwap.Web.ViewModels.Booking;
+using static SkillSwap.Common.EntityValidationConstants.Booking;
 
 namespace SkillSwap.Services.Implementations
 {
@@ -60,10 +61,18 @@ namespace SkillSwap.Services.Implementations
                         : DateTime.SpecifyKind(
                             model.ScheduledAt, DateTimeKind.Utc);
 
-                if (scheduledAt <= DateTime.UtcNow)
+                DateTime now = DateTime.UtcNow;
+
+                if (scheduledAt <= now)
                 {
                     throw new ValidationException(
                         "The scheduled date must be in the future.");
+                }
+
+                if (scheduledAt > now.AddYears(MaxBookingYearsAhead))
+                {
+                    throw new ValidationException(
+                        "Bookings must be scheduled within one year.");
                 }
 
                 Skill? skill = await dbContext.Skills

@@ -7,6 +7,7 @@ using SkillSwap.Data.Models;
 using SkillSwap.Data.Models.Enums;
 using SkillSwap.Services.Interfaces;
 using SkillSwap.Web.ViewModels.Skill;
+using static SkillSwap.Common.EntityValidationConstants.Skill;
 
 namespace SkillSwap.Services.Implementations
 {
@@ -38,6 +39,11 @@ namespace SkillSwap.Services.Implementations
         public async Task<SkillQueryModel> GetAllAsync(
             SkillQueryModel model)
         {
+            Validator.ValidateObject(
+                model,
+                new ValidationContext(model),
+                validateAllProperties: true);
+
             IQueryable<Skill> query = dbContext.Skills
                 .AsNoTracking()
                 .Where(s => s.IsActive);
@@ -67,7 +73,7 @@ namespace SkillSwap.Services.Implementations
             }
 
             model.SkillsPerPage = Math.Clamp(
-                model.SkillsPerPage, 1, 50);
+                model.SkillsPerPage, 1, MaxSkillsPerPage);
 
             model.TotalSkillsCount = await query.CountAsync();
 
