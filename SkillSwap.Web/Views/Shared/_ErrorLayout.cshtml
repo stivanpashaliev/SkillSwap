@@ -1,0 +1,44 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - SkillSwap</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/site.css"
+          asp-append-version="true" />
+</head>
+
+<body class="bg-light">
+
+    <header class="bg-white border-bottom shadow-sm">
+        <nav class="navbar">
+            <div class="container">
+                <a class="navbar-brand fw-bold"
+                   asp-area=""
+                   asp-controller="Home"
+                   asp-action="Index">
+                    SkillSwap
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-5">
+        @RenderBody()
+    </main>
+
+    <footer class="text-center text-muted py-4">
+        &copy; @DateTime.UtcNow.Year - SkillSwap
+    </footer>
+
+</body>
+</html>
