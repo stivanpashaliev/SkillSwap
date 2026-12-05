@@ -1,8 +1,230 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
+
+    bool isAuthenticated =
+        User.Identity?.IsAuthenticated == true;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="home-hero">
+
+    <span class="hero-eyebrow">
+        LEARN · SHARE · CONNECT
+    </span>
+
+    <h1 class="hero-title">
+        Share what you know.<br />
+        <span>Learn what you love.</span>
+    </h1>
+
+    <p class="hero-description">
+        SkillSwap brings people together through knowledge.
+        Exchange skills, discover new interests and grow
+        with a community of lifelong learners.
+        No money involved — just skills and credits.
+    </p>
+
+    <div class="hero-actions">
+
+        <a asp-area=""
+           asp-controller="Skill"
+           asp-action="Index"
+           class="btn btn-primary btn-lg">
+            Explore Skills
+        </a>
+
+        @if (isAuthenticated)
+        {
+            <a asp-area=""
+               asp-controller="Skill"
+               asp-action="Create"
+               class="btn btn-outline-primary btn-lg">
+                Offer a Skill
+            </a>
+        }
+        else
+        {
+            <a asp-area="Identity"
+               asp-page="/Account/Register"
+               class="btn btn-outline-primary btn-lg">
+                Join the Community
+            </a>
+        }
+
+    </div>
+
+</section>
+
+<section class="home-section">
+
+    <div class="section-heading">
+
+        <h2>How SkillSwap works</h2>
+
+        <p class="text-muted">
+            Your next learning experience is just
+            three simple steps away.
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+
+            <article class="card feature-card">
+
+                <div class="feature-number">01</div>
+
+                <h4>Discover</h4>
+
+                <p class="text-muted mb-0">
+                    Browse skills offered by community members.
+                    Find a topic that matches your interests,
+                    experience and personal goals.
+                </p>
+
+            </article>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <article class="card feature-card">
+
+                <div class="feature-number">02</div>
+
+                <h4>Book a Session</h4>
+
+                <p class="text-muted mb-0">
+                    Choose a skill and reserve a learning
+                    session using your available credits.
+                    Manage your bookings in one place.
+                </p>
+
+            </article>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <article class="card feature-card">
+
+                <div class="feature-number">03</div>
+
+                <h4>Share &amp; Earn</h4>
+
+                <p class="text-muted mb-0">
+                    Offer your own skills, teach other members
+                    and earn credits when your sessions
+                    are successfully completed.
+                </p>
+
+            </article>
+
+        </div>
+
+    </div>
+
+</section>
+
+<section class="home-section">
+
+    <div class="section-heading">
+
+        <h2>More than a learning platform</h2>
+
+        <p class="text-muted">
+            Everything you need to exchange knowledge.
+        </p>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-sm-6 col-lg-3">
+            <article class="card h-100">
+                <div class="card-body">
+                    <h5>Credit-Based Learning</h5>
+                    <p class="text-muted mb-0">
+                        Learn without direct payments using
+                        the internal credit system.
+                    </p>
+                </div>
+            </article>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <article class="card h-100">
+                <div class="card-body">
+                    <h5>Flexible Bookings</h5>
+                    <p class="text-muted mb-0">
+                        Schedule sessions and manage
+                        upcoming learning activities.
+                    </p>
+                </div>
+            </article>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <article class="card h-100">
+                <div class="card-body">
+                    <h5>Community Reviews</h5>
+                    <p class="text-muted mb-0">
+                        Make informed decisions using
+                        feedback from other learners.
+                    </p>
+                </div>
+            </article>
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+            <article class="card h-100">
+                <div class="card-body">
+                    <h5>Personal Favorites</h5>
+                    <p class="text-muted mb-0">
+                        Save interesting skills and
+                        easily return to them later.
+                    </p>
+                </div>
+            </article>
+        </div>
+
+    </div>
+
+</section>
+
+<section class="home-cta">
+
+    @if (isAuthenticated)
+    {
+        <h2>What would you like to learn today?</h2>
+
+        <p>
+            Discover something new or share your
+            knowledge with the community.
+        </p>
+
+        <a asp-area=""
+           asp-controller="Skill"
+           asp-action="Index"
+           class="btn btn-light">
+            Discover Skills
+        </a>
+    }
+    else
+    {
+        <h2>Start your learning journey today.</h2>
+
+        <p>
+            Create an account and receive 20 credits
+            to start exploring SkillSwap.
+        </p>
+
+        <a asp-area="Identity"
+           asp-page="/Account/Register"
+           class="btn btn-light">
+            Create a Free Account
+        </a>
+    }
+
+</section>
