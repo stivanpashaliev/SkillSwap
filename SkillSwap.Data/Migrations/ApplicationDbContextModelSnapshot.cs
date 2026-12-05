@@ -343,11 +343,11 @@ namespace SkillSwap.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BookingId");
-
-                    b.HasIndex("UserId", "CreatedAt")
+                    b.HasIndex("BookingId", "Type")
                         .IsUnique()
                         .HasFilter("[BookingId] IS NOT NULL");
+
+                    b.HasIndex("UserId", "CreatedAt");
 
                     b.ToTable("CreditTransactions", t =>
                         {

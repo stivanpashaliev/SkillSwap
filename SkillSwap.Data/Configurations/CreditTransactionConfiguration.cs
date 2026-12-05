@@ -42,6 +42,12 @@ namespace SkillSwap.Data.Configurations
             {
                 t.UserId,
                 t.CreatedAt
+            });
+
+            builder.HasIndex(t => new
+            {
+                t.BookingId,
+                t.Type
             })
                 .IsUnique()
                 .HasFilter("[BookingId] IS NOT NULL");

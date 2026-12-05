@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SkillSwap.Data.Models;
 
@@ -28,9 +29,28 @@ namespace SkillSwap.Data
 
         public DbSet<Favorite> Favorites { get; set; } = null!;
 
+
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
+
+            builder.Entity<IdentityUserLogin<string>>(entity =>
+            {
+                entity.Property(x => x.LoginProvider)
+                    .HasMaxLength(128);
+
+                entity.Property(x => x.ProviderKey)
+                    .HasMaxLength(128);
+            });
+
+            builder.Entity<IdentityUserToken<string>>(entity =>
+            {
+                entity.Property(x => x.LoginProvider)
+                    .HasMaxLength(128);
+
+                entity.Property(x => x.Name)
+                    .HasMaxLength(128);
+            });
 
             builder.Entity<Favorite>()
                 .HasKey(f => new { f.UserId, f.SkillId });
